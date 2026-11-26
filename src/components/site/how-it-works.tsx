@@ -7,7 +7,7 @@ export function HowItWorks() {
       <Reveal className="mb-14 max-w-2xl">
         <p className="mb-3 text-base font-bold text-accent">إزاي بتشتغل</p>
         <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">
-          من أول درس لحد الشهادة في 4 خطوات
+          من المنهج لحد الشهادة في 4 خطوات
         </h2>
       </Reveal>
       <div className="relative">

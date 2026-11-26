@@ -130,7 +130,7 @@ export default async function LearnPage({
                     {lesson.position}. {lesson.title}
                   </span>
                   <span>
-                    {lessonLocked ? "بعد الاشتراك" : finishedIds.has(lesson.id) ? "خلّصها" : lesson.isFree ? "مجاني" : "مفتوح"}
+                    {lessonLocked ? "بعد الاشتراك" : finishedIds.has(lesson.id) ? "خلّصها" : "مفتوح"}
                   </span>
                 </Link>
               </li>
@@ -140,7 +140,7 @@ export default async function LearnPage({
         <div>
           {locked ? (
             <div className="rounded-3xl border border-line bg-surface p-6">
-              <p className="text-base leading-7 text-muted">الدرس الأول مجاني. باقي الدروس بتتفتح بعد تأكيد الاشتراك.</p>
+              <p className="text-base leading-7 text-muted">المنهج ظاهر. باقي الدروس بتتفتح بعد تأكيد الاشتراك، والحصة أونلاين أو في القاعة.</p>
               <Link href={`/checkout/${slug}`} className={`${buttonClass} mt-5`}>
                 اشترك في الكورس
               </Link>
@@ -162,15 +162,6 @@ export default async function LearnPage({
                 </div>
               ) : null}
               <LessonPlayer title={current.title} embedUrl={bunnyEmbedUrl(current.bunnyVideoId)} />
-              {!current.bunnyVideoId ? (
-                <form action="/api/book" method="post" className="mt-4">
-                  <input type="hidden" name="kind" value="course" />
-                  <input type="hidden" name="title" value={title} />
-                  <button type="submit" className="inline-flex min-h-12 items-center rounded-full bg-[#25d366] px-6 font-bold text-white">
-                    اطلب التسجيل على واتساب
-                  </button>
-                </form>
-              ) : null}
               {session?.user && !current.id.startsWith(`${slug}-`) ? (
                 <form action={completeLesson} className="mt-5">
                   <input type="hidden" name="lessonId" value={current.id} />

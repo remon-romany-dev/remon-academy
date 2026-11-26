@@ -67,7 +67,7 @@ export function HeroStage() {
               <span className="size-3 rounded-full bg-accent" />
             </div>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-ink">
-              الدرس 01 · مجاني
+              أونلاين أو قاعة
             </span>
           </div>
           <div dir="ltr" className="space-y-2 p-4 font-mono text-[12px] leading-6 sm:p-5 sm:text-[13px] sm:leading-7">
@@ -75,7 +75,7 @@ export function HeroStage() {
               const lesson = open(&quot;react&quot;);
             </span>
             <span className="type text-foreground" style={delay("0.9s")}>
-              if (lesson.free) play();
+              meet.join(group);
             </span>
             <span className="type text-muted" style={delay("1.8s")}>
               {"// learn by building"}

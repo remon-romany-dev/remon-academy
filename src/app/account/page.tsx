@@ -186,7 +186,7 @@ export default async function AccountPage({
                 ) : null}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link href={`/learn/${enrollment.course.slug}`} className="font-bold text-accent">
-                    {open ? "كمّل الدروس المسجّلة" : "الدرس المجاني"}
+                    {open ? "كمّل المنهج" : "شوف المنهج"}
                   </Link>
                   {ready ? (
                     <Link href={`/account/certificate/${enrollment.course.slug}`} className="font-bold text-accent">

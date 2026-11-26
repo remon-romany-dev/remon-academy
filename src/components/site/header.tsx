@@ -46,7 +46,7 @@ export function SiteHeader() {
             href="/#courses"
             className="hidden min-h-12 items-center rounded-full bg-accent px-6 text-[0.95rem] font-bold text-accent-ink transition-transform hover:scale-105 sm:inline-flex"
           >
-            ابدأ أول درس مجانًا
+            شوف الكورسات
           </Link>
           <button
             type="button"
@@ -93,7 +93,7 @@ export function SiteHeader() {
           onClick={() => setOpen(false)}
           className="mt-8 flex min-h-14 items-center justify-center rounded-full bg-accent text-lg font-bold text-accent-ink"
         >
-          ابدأ أول درس مجانًا
+          شوف الكورسات
         </Link>
       </div>
     </header>

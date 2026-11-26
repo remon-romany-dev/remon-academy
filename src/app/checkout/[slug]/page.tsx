@@ -94,12 +94,12 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
                       <legend className="text-sm font-bold">طريقة الحضور</legend>
                       <label className="flex items-center gap-2 text-sm font-bold">
                         <input type="radio" name="mode" value="online" defaultChecked />
-                        أونلاين: دروس مسجّلة وحصص على Google Meet
+                        أونلاين: حصص على Google Meet
                       </label>
                       {allowsHall ? (
                         <label className="flex items-center gap-2 text-sm font-bold">
                           <input type="radio" name="mode" value="hall" />
-                          حضوري: دروس مسجّلة وحضور القاعة
+                          حضوري: حضور القاعة
                         </label>
                       ) : (
                         <p className="text-sm text-muted">الكورس ده أونلاين فقط.</p>

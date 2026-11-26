@@ -9,10 +9,10 @@ export function FinalCta() {
         <div aria-hidden className="float-slow absolute -bottom-24 -start-16 size-72 rounded-full bg-black/10" />
         <div className="relative">
           <h2 className="font-display mx-auto max-w-3xl text-4xl leading-[1.25] font-black sm:text-6xl">
-            جرّب أول درس ببلاش، وقرّر بعدها.
+            احضر أونلاين أو في القاعة.
           </h2>
           <p className="mx-auto mt-5 max-w-xl text-lg leading-8 font-medium sm:text-xl">
-            مفيش التزام ومفيش كارت. شوف أسلوب الشرح بنفسك وبعدها اختار الكورس اللي يناسبك.
+            المنهج ظاهر قبل الدفع. الحصة على Google Meet أو في القاعة، والفيديو المسجّل يتضاف لما يتسجل.
           </p>
           <div className="mt-10 flex justify-center">
             <Magnetic

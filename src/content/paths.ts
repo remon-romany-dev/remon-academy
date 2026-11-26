@@ -27,7 +27,7 @@ export const goals: Goal[] = [
     slug: "beginner",
     title: "مبتدئ",
     line: "لسه بتختار المجال",
-    outcome: "تختار مجال واحد وتجرّب أول درس فيه قبل ما تدفع.",
+    outcome: "تختار مجال واحد وتشوف منهجه قبل ما تدفع.",
     mode: "choices",
     steps: [
       { slug: "programming-fundamentals", note: "لو عايز برمجة. الأساس قبل أي ستاك." },

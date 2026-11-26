@@ -12,7 +12,7 @@ export const testimonialsAreSamples = true;
 
 export const testimonials: Testimonial[] = [
   {
-    quote: "أول درس خلّاني أفهم ليه الخطوة بتتعمل، مش أحفظ الأمر وخلاص. هكمّل الباقي.",
+    quote: "الشرح بيقول ليه الخطوة بتتعمل، مش أحفظ الأمر وخلاص. هكمّل الباقي.",
     name: "",
     course: "Full Stack React + Node",
   },

@@ -185,7 +185,7 @@ export async function Catalog() {
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="mb-3 text-base font-bold text-accent">الكورسات</p>
-              <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">ابدأ بأول درس ببلاش</h2>
+              <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">أونلاين أو في القاعة</h2>
               <p className="mt-3 text-base text-muted">ظاهر 8 من مسارات مختلفة. الباقي بزرار «اعرض الباقي»، ومفيش كورس اتشال.</p>
             </div>
             <p className="text-base text-muted">{courseCountLabel(courses.length)}</p>

@@ -17,7 +17,7 @@ export function LessonPlayer({ title, embedUrl }: { title: string; embedUrl?: st
   return (
     <div className="rounded-2xl border border-line bg-black/40 p-6">
       <p className="text-base leading-7 text-muted">
-        الدرس متاح للمذاكرة. الفيديو لسه مش متترفع. لما يتحط رابط يوتيوب أو رقم فيديو Bunny من لوحة الإدارة هيشتغل في المكان ده.
+        الفيديو المسجّل لسه مش متترفع. الحصة دلوقتي أونلاين على Google Meet أو في القاعة، ولما يتسجل الفيديو هيظهر هنا.
       </p>
     </div>
   );

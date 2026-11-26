@@ -2,7 +2,7 @@
 import { HeroStage } from "@/components/site/hero-stage";
 import { Magnetic } from "@/components/ui/magnetic";
 
-const pills = ["أول درس مجاني", "لو مش عاجبك مفيش التزام", "أونلاين أو حضوري", "شهادة إتمام"];
+const pills = ["أونلاين على Meet", "أو في القاعة", "لو مش عاجبك مفيش التزام", "شهادة إتمام"];
 
 export function Hero() {
   return (
@@ -12,7 +12,7 @@ export function Hero() {
         <div>
           <p className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-line bg-surface/80 py-2 ps-4 pe-5 text-sm font-medium backdrop-blur">
             <span className="dot-live size-2.5 rounded-full bg-accent" aria-hidden />
-            أول درس في كل كورس ببلاش
+            أونلاين على Google Meet أو في القاعة
           </p>
           <h1 className="font-display leading-[1.2] font-black">
             <span className="mb-5 block text-base leading-snug font-bold text-accent sm:text-xl">
@@ -35,7 +35,7 @@ export function Hero() {
             </span>
           </h1>
           <p className="mt-8 max-w-xl text-lg leading-8 text-muted sm:text-xl">
-            تتعلم على إيد ريمون، مؤسس الأكاديمية ومطوّر ومصمم شغّال في السوق من <span dir="ltr">7+</span> سنين. أول درس مجاني من غير التزام، وبعد الدفع الكورس يتفتح جوه الموقع.
+            تتعلم على إيد ريمون، مؤسس الأكاديمية ومطوّر ومصمم شغّال في السوق من <span dir="ltr">7+</span> سنين. الحضور أونلاين على Google Meet أو في القاعة، والفيديو المسجّل يتفتح في حسابك لما يتترفع.
           </p>
           <ul className="mt-6 flex flex-wrap gap-2.5">
             {pills.map((pill) => (

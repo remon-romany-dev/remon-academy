@@ -30,7 +30,7 @@ export async function generateMetadata(props: PageProps<"/courses/[slug]">): Pro
   }
   const track = trackById(course.track);
   const title = `كورس ${course.title} (${course.hours} ساعة)`;
-  const description = `${course.summary} كورس ${track.title} ${course.attendance}، أول درس مجاني وشهادة إتمام.`;
+  const description = `${course.summary} كورس ${track.title} ${course.attendance}، وشهادة إتمام.`;
   return {
     title,
     description,
@@ -170,7 +170,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     href={`/learn/${course.slug}?lesson=1`}
                     className="inline-flex min-h-14 items-center gap-3 rounded-full bg-accent px-8 text-lg font-bold text-accent-ink shadow-[0_12px_40px_-8px_oklch(0.88_0.23_140/0.55)]"
                   >
-                    ابدأ الدرس المجاني
+                    شوف المنهج
                     {arrow}
                   </Magnetic>
                   <Link
@@ -235,8 +235,8 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               id="first-lesson"
               className="scroll-mt-24 rounded-3xl border border-[var(--tc-line)] bg-surface p-7"
             >
-              <p className="text-base font-bold text-[var(--tc)]">الدرس الأول مجانًا</p>
-              <h2 className="font-display mt-2 text-2xl leading-snug font-black">شوف أسلوب الشرح قبل ما تدفع</h2>
+              <p className="text-base font-bold text-[var(--tc)]">المنهج مفتوح</p>
+              <h2 className="font-display mt-2 text-2xl leading-snug font-black">الحصة أونلاين أو في القاعة</h2>
               {course.freeLessonEmbedUrl ? (
                 <div className="mt-5">
                   <LessonPlayer title={course.title} embedUrl={course.freeLessonEmbedUrl} />
@@ -248,13 +248,13 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     href={`/learn/${course.slug}?lesson=1`}
                     className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-accent px-6 font-bold text-accent-ink"
                   >
-                    افتح الدرس المجاني
+                    افتح المنهج
                   </a>
                   <form action="/api/book" method="post" className="mt-3">
                     <input type="hidden" name="kind" value="course" />
                     <input type="hidden" name="title" value={course.title} />
                     <button type="submit" className="inline-flex min-h-12 items-center rounded-full bg-[#25d366] px-6 font-bold text-white">
-                      اطلب التسجيل على واتساب
+                      احجز على واتساب
                     </button>
                   </form>
                 </div>

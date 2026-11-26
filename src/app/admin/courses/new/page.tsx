@@ -67,7 +67,7 @@ export default async function NewCoursePage({ searchParams }: { searchParams: Pr
           <textarea name="outcomes" rows={4} className={fieldClass} />
         </label>
         <label className="block text-sm font-bold">
-          الدروس، سطر لكل درس. أول سطر هو الدرس المجاني
+          الدروس، سطر لكل درس. أول سطر يفضل مفتوح قبل الاشتراك
           <textarea name="modules" rows={6} required className={fieldClass} />
         </label>
         <button type="submit" className={buttonClass}>

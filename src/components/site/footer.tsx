@@ -13,7 +13,7 @@ export async function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-base leading-7 text-muted">
-            كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وبيانات، أونلاين وحضوري. أول درس مجاني.
+            كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وبيانات، أونلاين على Google Meet أو في القاعة.
           </p>
         </div>
         <nav aria-label="المسارات">

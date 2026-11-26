@@ -137,7 +137,7 @@ export default async function EditCoursePage({
               </label>
               <label className="flex items-center gap-2 text-sm font-bold">
                 <input type="checkbox" name="isFree" defaultChecked={lesson.isFree} />
-                درس مجاني
+                مفتوح قبل الاشتراك
               </label>
               <button type="submit" className={ghostButtonClass}>
                 حفظ الدرس

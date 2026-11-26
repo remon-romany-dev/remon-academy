@@ -24,9 +24,9 @@ export function Stats() {
           </dd>
         </Reveal>
         <Reveal delay={270} className="flex flex-col-reverse px-2 text-center">
-          <dt className="mt-1 text-base text-muted">تكلفة أول درس بالجنيه</dt>
+          <dt className="mt-1 text-base text-muted">أونلاين أو في القاعة</dt>
           <dd className="font-display text-5xl font-black text-accent sm:text-6xl">
-            <CountUp to={0} />
+            <CountUp to={2} />
           </dd>
         </Reveal>
       </dl>
