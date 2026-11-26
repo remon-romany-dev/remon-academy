@@ -79,7 +79,7 @@ export async function Hero() {
             </p>
           </div>
         </div>
-        <HeroStage />
+        <HeroStage labels={m.stage} />
       </div>
     </section>
   );

@@ -16,10 +16,10 @@ import { getPrisma } from "@/lib/prisma";
 
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: "الدرس",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const english = (await getLocale()) === "en";
+  return { title: english ? "Lesson" : "الدرس", robots: { index: false, follow: false } };
+}
 
 type LessonView = {
   id: string;
@@ -118,7 +118,7 @@ export default async function LearnPage({
           {title}
         </Link>
       </p>
-      <h1 className="font-display text-4xl font-black">{locked ? "الدرس مقفول" : current.title}</h1>
+      <h1 className="font-display text-4xl font-black">{locked ? copy.learn.locked : lessonTitle(slug, current.position, current.title, locale)}</h1>
       <div className="mt-8 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <ol className="space-y-2">
           {lessons.map((lesson) => {
@@ -135,7 +135,7 @@ export default async function LearnPage({
                     {lesson.position}. {lessonTitle(slug, lesson.position, lesson.title, locale)}
                   </span>
                   <span>
-                    {lessonLocked ? "بعد الاشتراك" : finishedIds.has(lesson.id) ? "خلّصها" : "مفتوح"}
+                    {lessonLocked ? copy.learn.afterPay : finishedIds.has(lesson.id) ? copy.learn.finished : copy.learn.open}
                   </span>
                 </Link>
               </li>
@@ -145,9 +145,9 @@ export default async function LearnPage({
         <div>
           {locked ? (
             <div className="rounded-3xl border border-line bg-surface p-6">
-              <p className="text-base leading-7 text-muted">المنهج ظاهر. باقي الدروس بتتفتح بعد تأكيد الاشتراك، والحصة أونلاين أو في القاعة.</p>
+              <p className="text-base leading-7 text-muted">{copy.learn.lockedBody}</p>
               <Link href={`/checkout/${slug}`} className={`${buttonClass} mt-5`}>
-                اشترك في الكورس
+                {copy.learn.subscribe}
               </Link>
             </div>
           ) : (
@@ -161,7 +161,7 @@ export default async function LearnPage({
                   </p>
                   {nextMeeting.meetUrl && canJoinMeeting(nextMeeting.startsAt) ? (
                     <a href={nextMeeting.meetUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass} mt-4`}>
-                      ادخل الحصة
+                      {copy.learn.join}
                     </a>
                   ) : null}
                 </div>
@@ -171,15 +171,15 @@ export default async function LearnPage({
                 <form action={completeLesson} className="mt-5">
                   <input type="hidden" name="lessonId" value={current.id} />
                   <button type="submit" className={buttonClass} disabled={completed}>
-                    {completed ? "الدرس متسجل كمكتمل" : "خلّصت الدرس"}
+                    {completed ? copy.learn.done : copy.learn.markDone}
                   </button>
                 </form>
               ) : (
                 <p className="mt-5 text-sm text-muted">
                   <Link href={`/login?next=${encodeURIComponent(`/learn/${slug}?lesson=${current.position}`)}`} className="font-bold text-accent">
-                    ادخل
+                    {copy.learn.login}
                   </Link>{" "}
-                  عشان يتسجل تقدّمك.
+                  {copy.learn.progress}
                 </p>
               )}
             </>

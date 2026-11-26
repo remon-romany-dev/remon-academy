@@ -1,5 +1,7 @@
 import { Reveal } from "@/components/ui/reveal";
 import { CONTACT, PAYMENT, whatsappLink } from "@/content/contact";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
 const arrow = (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden className="rotate-180">
@@ -7,18 +9,21 @@ const arrow = (
   </svg>
 );
 
-export function ContactSection() {
+export async function ContactSection() {
+  const locale = await getLocale();
+  const m = messages[locale];
+  const c = m.contact;
   const items = [
     {
-      label: "واتساب",
+      label: c.whatsapp,
       value: CONTACT.phoneDisplay,
-      href: whatsappLink("أهلاً، عايز أعرف أكتر عن كورسات أكاديمية ريمون"),
+      href: whatsappLink(c.wa),
       external: true,
       dir: "ltr" as const,
     },
-    { label: "الإيميل", value: CONTACT.email, href: `mailto:${CONTACT.email}`, external: false, dir: "ltr" as const },
+    { label: c.email, value: CONTACT.email, href: `mailto:${CONTACT.email}`, external: false, dir: "ltr" as const },
     {
-      label: "لينكدإن",
+      label: c.linkedin,
       value: CONTACT.linkedinLabel,
       href: CONTACT.linkedin,
       external: true,
@@ -29,14 +34,15 @@ export function ContactSection() {
     <section id="contact" className="defer mx-auto max-w-7xl px-5 pb-20 md:px-8 lg:pb-28">
       <div className="grid gap-10 rounded-[2rem] border border-line bg-surface p-7 sm:p-12 lg:grid-cols-[1fr_1.1fr] lg:items-center">
         <Reveal>
-          <p className="mb-3 text-base font-bold text-accent">تواصل</p>
-          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">عندك سؤال قبل ما تشترك؟</h2>
+          <p className="mb-3 text-base font-bold text-accent">{c.eyebrow}</p>
+          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{c.title}</h2>
           <p className="mt-4 text-lg leading-8 text-muted">
-            كلمني مباشرة وهرد عليك بنفسي: تساعدك تختار الكورس المناسب، أو تعرف المواعيد والأسعار. إنستا باي على{" "}
+            {c.body} {m.catalog.pay}{" "}
             <span dir="ltr" className="font-bold text-foreground">
               {PAYMENT.instapayAddress}
-            </span>{" "}
-            وفودافون كاش على{" "}
+            </span>
+            {" · "}
+            {m.course.vodafone}{" "}
             <span dir="ltr" className="font-bold text-foreground">
               {PAYMENT.vodafoneCashNumber}
             </span>

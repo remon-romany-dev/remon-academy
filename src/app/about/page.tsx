@@ -1,15 +1,62 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal-page";
 import { CONTACT, PAYMENT } from "@/content/contact";
+import { getLocale } from "@/i18n/locale";
 
-export const metadata: Metadata = {
-  title: "من نحن",
-  description:
-    "أكاديمية ريمون مركز كورسات أونلاين وحضوري في البرمجة والتصميم والتسويق والذكاء الاصطناعي والبيانات، يديره المدرّب ريمون رومانى.",
-  alternates: { canonical: "/about" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const english = (await getLocale()) === "en";
+  return {
+    title: english ? "About" : "من نحن",
+    description: english
+      ? "Remon Academy is a course center for programming, design, marketing, AI, and data, online or in the hall. Remon Romany is the founder and the programming instructor."
+      : "أكاديمية ريمون مركز كورسات أونلاين وحضوري في البرمجة والتصميم والتسويق والذكاء الاصطناعي والبيانات، يديره المدرّب ريمون رومانى.",
+    alternates: { canonical: "/about" },
+  };
+}
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const english = (await getLocale()) === "en";
+  if (english) {
+    return (
+      <LegalPage
+        eyebrow="About"
+        title="Remon Academy"
+        intro="A course center that teaches a skill you can work with, online or in the hall, with an instructor who works in the market."
+        updated="14 November 2026"
+        sections={[
+          {
+            heading: "Who is behind the academy",
+            paragraphs: [
+              "I am Remon Romany, a web developer and designer, and the founder of the academy. I have worked for more than 7 years and delivered more than 30 projects for fashion brands, technology companies, and stores.",
+              "The work is not code alone: interface, website, and how a brand shows up. The programming, design, marketing, and applied AI tracks follow that. The IT, networks, and security programs follow the market syllabus.",
+            ],
+          },
+          {
+            heading: "What we teach",
+            list: [
+              "Programming: foundations, languages, full stack, front end (React and Angular), back end, Flutter, React Native, iOS, Android, DevOps, Unreal, WordPress, QA, and programming for kids.",
+              "Design: UI/UX, graphic design, Photoshop, Illustrator, InDesign, social design, motion, and drawing for kids.",
+              "Marketing: a digital diploma, social, content, branding, email, ads and SEO, store marketing, and AI for marketing.",
+              "Applied and generative AI, a machine-learning diploma, and short courses for developers, finance, HR, and kids.",
+              "IT and networks: computer and ICDL, PC support, network foundations, CCNA, cybersecurity, embedded systems, and the Internet of Things.",
+              "Data analysis: the diploma, Excel, Power BI, and SQL. Data science: a Python foundation for data, then the long diploma. The two paths are separate from each other and from AI.",
+            ],
+          },
+          {
+            heading: "How learning works",
+            paragraphs: [
+              "Remon teaches the programming track. Design, marketing, AI, data analysis, data science, IT, and the kids courses have other instructors. Class is online on Google Meet or in the hall, and a time that has passed disappears on its own.",
+              `InstaPay: ${PAYMENT.instapayAddress} · Vodafone Cash: ${PAYMENT.vodafoneCashNumber}`,
+            ],
+          },
+          {
+            heading: "Contact",
+            paragraphs: [`WhatsApp: ${CONTACT.phoneDisplay}  ·  Email: ${CONTACT.email}`],
+          },
+        ]}
+      />
+    );
+  }
   return (
     <LegalPage
       eyebrow="من نحن"

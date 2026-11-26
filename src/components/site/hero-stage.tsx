@@ -29,7 +29,11 @@ const delay = (value: string): CSSProperties => ({ "--t": value }) as CSSPropert
 const chip =
   "tc flex items-center gap-2.5 rounded-2xl border border-[var(--tc-line)] bg-surface px-4 py-2.5 shadow-xl";
 
-export function HeroStage() {
+export function HeroStage({
+  labels,
+}: {
+  labels: { badge: string; marketing: string; ai: string; certificate: string; afterProject: string; aria: string };
+}) {
   const reduce = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -54,7 +58,7 @@ export function HeroStage() {
       onPointerLeave={onLeave}
       className="relative mx-auto h-[440px] w-full max-w-[420px] sm:h-[500px] sm:max-w-[560px] lg:h-[560px]"
       role="img"
-      aria-label="معاينة لدرس داخل أكاديمية ريمون: محرر كود، شريط تقدّم، وشهادة إتمام"
+      aria-label={labels.aria}
     >
       <div aria-hidden className="absolute inset-10 rounded-full bg-accent/20 blur-3xl" />
 
@@ -67,7 +71,7 @@ export function HeroStage() {
               <span className="size-3 rounded-full bg-accent" />
             </div>
             <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-ink">
-              أونلاين أو قاعة
+              {labels.badge}
             </span>
           </div>
           <div dir="ltr" className="space-y-2 p-4 font-mono text-[12px] leading-6 sm:p-5 sm:text-[13px] sm:leading-7">
@@ -121,7 +125,7 @@ export function HeroStage() {
           <svg width="22" height="16" viewBox="0 0 22 16" fill="none" aria-hidden>
             <path d="M1 14l6-6 4 4 9-10M14 2h6v6" stroke="var(--tc)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="text-sm font-bold">تسويق</span>
+          <span className="text-sm font-bold">{labels.marketing}</span>
         </div>
       </Layer>
 
@@ -130,7 +134,7 @@ export function HeroStage() {
           <svg width="18" height="18" viewBox="0 0 24 24" fill="var(--tc)" aria-hidden>
             <path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z" />
           </svg>
-          <span className="text-sm font-bold">ذكاء اصطناعي</span>
+          <span className="text-sm font-bold">{labels.ai}</span>
         </div>
       </Layer>
 
@@ -142,8 +146,8 @@ export function HeroStage() {
             </svg>
           </span>
           <span>
-            <span className="block text-sm leading-tight font-bold">شهادة إتمام</span>
-            <span className="block text-xs text-muted">بعد ما تخلص مشروعك</span>
+            <span className="block text-sm leading-tight font-bold">{labels.certificate}</span>
+            <span className="block text-xs text-muted">{labels.afterProject}</span>
           </span>
         </div>
       </Layer>

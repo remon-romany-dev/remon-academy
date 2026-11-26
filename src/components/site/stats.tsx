@@ -4,9 +4,10 @@ import { getLocale } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 
 export async function Stats() {
-  const m = messages[await getLocale()].stats;
+  const locale = await getLocale();
+  const m = messages[locale].stats;
   return (
-    <section aria-label="أرقام عن أكاديمية ريمون" className="border-y border-line bg-surface/50">
+    <section aria-label={locale === "ar" ? "أرقام عن أكاديمية ريمون" : "Remon Academy figures"} className="border-y border-line bg-surface/50">
       <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 py-10 md:px-8 lg:grid-cols-4">
         <Reveal className="flex flex-col-reverse px-2 text-center lg:border-e lg:border-line">
           <dt className="mt-1 text-base text-muted">{m.years}</dt>

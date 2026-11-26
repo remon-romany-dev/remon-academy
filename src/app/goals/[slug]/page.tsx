@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageFrame } from "@/components/site/page-frame";
 import { PathCourse } from "@/components/site/path-course";
-import { goalBySlug, goals, type Goal, type PathStep } from "@/content/paths";
+import { goals, type Goal, type PathStep } from "@/content/paths";
 import type { Course } from "@/content/site";
 import { getCatalog } from "@/lib/catalog";
 import { getLocale } from "@/i18n/locale";
@@ -18,22 +18,37 @@ export function generateStaticParams(): { slug: string }[] {
 
 export async function generateMetadata({ params }: GoalPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const goal = goalBySlug(slug);
+  const locale = await getLocale();
+  const goal = localizeGoals(locale).find((item) => item.slug === slug);
   if (!goal) {
-    return { title: "طريق الشغل" };
+    return { title: locale === "en" ? "Career paths" : "طريق الشغل" };
   }
   return {
-    title: `طريق ${goal.title}`,
+    title: locale === "en" ? goal.title : `طريق ${goal.title}`,
     description: goal.outcome,
     alternates: { canonical: `/goals/${goal.slug}` },
   };
 }
 
+const noteEn: Record<string, string> = {
+  "لو عايز برمجة. الأساس قبل أي ستاك.": "If you want programming. The foundation before any stack.",
+  "لو عايز تصميم واجهات.": "If you want interface design.",
+  "لو عايز تسويق وإعلانات.": "If you want marketing and ads.",
+  "الأساس: منطق، ويب، وجيت.": "The foundation: logic, the web, and Git.",
+  "مشروع كامل بواجهة وسيرفر يتقدم بيه.": "A complete project, with an interface and a server, that you can apply with.",
+  "نفس الطريق لو السيرفر هيبقى Laravel.": "The same path if the server will be Laravel.",
+  "لو الشغل تطبيقات موبايل مش مواقع.": "If the work is mobile apps, not websites.",
+  "استخدام الكمبيوتر وملفات المكتب.": "Using a computer and office files.",
+  "تجميع الجهاز وتشخيص العطل.": "Building a PC and finding the fault.",
+  "شبكة صغيرة قبل CCNA.": "A small network before CCNA.",
+  "الخطوة اللي تتقدم بيها على شغل شبكات.": "The step you apply with for network jobs.",
+};
+
 function listed(catalog: Course[], steps: PathStep[], locale: Locale): { course: Course; note: string }[] {
   return steps.flatMap((step) => {
     const course = catalog.find((item) => item.slug === step.slug);
-    return course ? [{ course, note: step.note }] : [];
-    void locale;
+    const note = locale === "en" ? (noteEn[step.note] ?? step.note) : step.note;
+    return course ? [{ course, note }] : [];
   });
 }
 

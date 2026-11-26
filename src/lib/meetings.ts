@@ -5,12 +5,13 @@ import type { Locale } from "@/i18n/locale";
 
 const JOIN_WINDOW_MS = 2 * 60 * 60 * 1000;
 
-export function meetingKindLabel(kind: MeetingKind): string {
+export function meetingKindLabel(kind: MeetingKind, locale: Locale = "ar"): string {
+  const english = locale === "en";
   switch (kind) {
     case "online":
-      return "أونلاين";
+      return english ? "Online" : "أونلاين";
     case "hall":
-      return "قاعة";
+      return english ? "Hall" : "قاعة";
     default: {
       const neverKind: never = kind;
       return neverKind;
@@ -26,12 +27,13 @@ export function studyMode(value: string, allowsHall: boolean): StudyMode {
   return value === "hall" && allowsHall ? "hall" : "online";
 }
 
-export function studyModeLabel(mode: StudyMode): string {
+export function studyModeLabel(mode: StudyMode, locale: Locale = "ar"): string {
+  const english = locale === "en";
   switch (mode) {
     case "online":
-      return "أونلاين";
+      return english ? "Online" : "أونلاين";
     case "hall":
-      return "حضوري";
+      return english ? "In the hall" : "حضوري";
     default: {
       const neverMode: never = mode;
       return neverMode;

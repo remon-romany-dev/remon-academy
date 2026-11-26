@@ -1,14 +1,66 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal-page";
 import { CONTACT } from "@/content/contact";
+import { getLocale } from "@/i18n/locale";
 
-export const metadata: Metadata = {
-  title: "شروط الاستخدام",
-  description: "شروط استخدام موقع أكاديمية ريمون والاشتراك في الكورسات.",
-  alternates: { canonical: "/terms" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const english = (await getLocale()) === "en";
+  return {
+    title: english ? "Terms of use" : "شروط الاستخدام",
+    description: english ? "Terms for using the Remon Academy site and joining a course." : "شروط استخدام موقع أكاديمية ريمون والاشتراك في الكورسات.",
+    alternates: { canonical: "/terms" },
+  };
+}
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const english = (await getLocale()) === "en";
+  if (english) {
+    return (
+      <LegalPage
+        eyebrow="Legal"
+        title="Terms of use"
+        intro="By using the site or joining a course, you agree to the following terms."
+        updated="14 November 2026"
+        sections={[
+          {
+            heading: "The account",
+            list: ["You are responsible for your account details and for activity done through it.", "The account is personal. It cannot be shared or sold.", "Registration details have to be accurate."],
+          },
+          {
+            heading: "Joining and payment",
+            paragraphs: [
+              "Prices are shown in Egyptian pounds and can change before you join. After payment is confirmed, the course opens.",
+              "Payment is currently a manual transfer (InstaPay or Vodafone Cash). You then send the receipt on WhatsApp, and access opens after it is checked.",
+            ],
+          },
+          {
+            heading: "Content and intellectual property",
+            list: [
+              "Lessons and course materials belong to Remon Academy.",
+              "Joining gives you the right to watch and learn for yourself only.",
+              "Recording, publishing, selling, or sharing the lessons with someone who has not joined is not allowed.",
+            ],
+          },
+          {
+            heading: "Conduct",
+            paragraphs: ["We expect respect for the instructor and the other students. We can stop an account that breaks the terms or misuses the platform."],
+          },
+          {
+            heading: "Limits of responsibility",
+            paragraphs: ["We present the content at the quality we can. We do not guarantee a specific result, such as a job or a stated income. The result depends on your effort and practice."],
+          },
+          {
+            heading: "Changes to the terms",
+            paragraphs: ["We may update the terms from time to time. The latest copy stays here, with the update date."],
+          },
+          {
+            heading: "Contact",
+            paragraphs: [`For any question: ${CONTACT.email} or WhatsApp ${CONTACT.phoneDisplay}.`],
+          },
+        ]}
+      />
+    );
+  }
   return (
     <LegalPage
       eyebrow="قانوني"
@@ -18,11 +70,7 @@ export default function TermsPage() {
       sections={[
         {
           heading: "الحساب",
-          list: [
-            "أنت مسؤول عن بيانات حسابك وعن كل نشاط بيتم من خلاله.",
-            "الحساب شخصي، ومينفعش تشاركه أو تبيعه.",
-            "لازم تدخل بيانات صحيحة عند التسجيل.",
-          ],
+          list: ["أنت مسؤول عن بيانات حسابك وعن كل نشاط بيتم من خلاله.", "الحساب شخصي، ومينفعش تشاركه أو تبيعه.", "لازم تدخل بيانات صحيحة عند التسجيل."],
         },
         {
           heading: "الاشتراك والدفع",
@@ -33,23 +81,15 @@ export default function TermsPage() {
         },
         {
           heading: "المحتوى والملكية الفكرية",
-          list: [
-            "كل دروس ومواد الكورسات ملك أكاديمية ريمون.",
-            "الاشتراك بيدّيك حق المشاهدة والتعلم الشخصي فقط.",
-            "ممنوع تسجيل الدروس أو نشرها أو بيعها أو مشاركتها مع حد غير مشترك.",
-          ],
+          list: ["كل دروس ومواد الكورسات ملك أكاديمية ريمون.", "الاشتراك بيدّيك حق المشاهدة والتعلم الشخصي فقط.", "ممنوع تسجيل الدروس أو نشرها أو بيعها أو مشاركتها مع حد غير مشترك."],
         },
         {
           heading: "السلوك",
-          paragraphs: [
-            "نتوقع منك احترام المدرّب والطلاب الآخرين. من حقنا نوقف أي حساب بيخالف الشروط أو بيسيء استخدام المنصة.",
-          ],
+          paragraphs: ["نتوقع منك احترام المدرّب والطلاب الآخرين. من حقنا نوقف أي حساب بيخالف الشروط أو بيسيء استخدام المنصة."],
         },
         {
           heading: "حدود المسؤولية",
-          paragraphs: [
-            "بنقدّم المحتوى بأعلى جودة نقدر عليها، لكن مبنضمنش نتيجة معيّنة زي الحصول على وظيفة أو دخل محدد. النتيجة بتعتمد على جهدك وتطبيقك.",
-          ],
+          paragraphs: ["بنقدّم المحتوى بأعلى جودة نقدر عليها، لكن مبنضمنش نتيجة معيّنة زي الحصول على وظيفة أو دخل محدد. النتيجة بتعتمد على جهدك وتطبيقك."],
         },
         {
           heading: "تعديل الشروط",

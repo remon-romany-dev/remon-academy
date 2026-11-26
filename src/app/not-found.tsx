@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
-export const metadata: Metadata = {
-  title: "الصفحة مش موجودة",
-  robots: { index: false, follow: true },
-};
-
-export default function NotFound() {
+export default async function NotFound() {
+  const copy = messages[await getLocale()].missing;
   return (
     <>
       <SiteHeader />
@@ -18,22 +15,17 @@ export default function NotFound() {
           <p className="font-display text-[8rem] leading-none font-black text-shine sm:text-[11rem]" dir="ltr">
             404
           </p>
-          <h1 className="font-display mt-4 text-4xl font-black sm:text-5xl">الصفحة دي مش موجودة</h1>
-          <p className="mx-auto mt-4 max-w-md text-lg leading-8 text-muted">
-            ممكن الرابط اتغيّر أو اتكتب غلط. ارجع للرئيسية أو شوف الكورسات المتاحة.
-          </p>
+          <h1 className="font-display mt-4 text-4xl font-black sm:text-5xl">{copy.title}</h1>
+          <p className="mx-auto mt-4 max-w-md text-lg leading-8 text-muted">{copy.body}</p>
           <div className="mt-9 flex flex-wrap justify-center gap-4">
-            <Link
-              href="/"
-              className="inline-flex min-h-14 items-center rounded-full bg-accent px-8 text-lg font-bold text-accent-ink"
-            >
-              الرئيسية
+            <Link href="/" className="inline-flex min-h-14 items-center rounded-full bg-accent px-8 text-lg font-bold text-accent-ink">
+              {copy.home}
             </Link>
             <Link
               href="/#courses"
               className="inline-flex min-h-14 items-center rounded-full border border-line px-8 text-lg font-bold hover:border-accent hover:text-accent"
             >
-              شوف الكورسات
+              {copy.courses}
             </Link>
           </div>
         </div>

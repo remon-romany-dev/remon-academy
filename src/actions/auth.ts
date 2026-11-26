@@ -12,6 +12,11 @@ import { safeNextPath } from "@/lib/paths";
 import { getPrisma } from "@/lib/prisma";
 import { phoneValue } from "@/lib/meetings";
 import { hashToken, newToken } from "@/lib/tokens";
+import { getLocale } from "@/i18n/locale";
+
+async function say(arabic: string, english: string): Promise<string> {
+  return (await getLocale()) === "en" ? english : arabic;
+}
 
 export type AuthState = { error: string } | null;
 
@@ -30,7 +35,7 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
       throw error;
     }
     if (error instanceof AuthError) {
-      return { error: "الإيميل أو كلمة السر غلط." };
+      return { error: await say("الإيميل أو كلمة السر غلط.", "The email or password is wrong.") };
     }
     throw error;
   }
@@ -45,21 +50,21 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? ""));
   if (name.length < 2 || name.length > 120) {
-    return { error: "اكتب اسمك." };
+    return { error: await say("اكتب اسمك.", "Enter your name.") };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { error: "الإيميل مش مظبوط." };
+    return { error: await say("الإيميل مش مظبوط.", "That email is not valid.") };
   }
   if (password.length < 8 || password.length > 72) {
-    return { error: "كلمة السر لازم تبقى 8 حروف على الأقل." };
+    return { error: await say("كلمة السر لازم تبقى 8 حروف على الأقل.", "The password needs at least 8 characters.") };
   }
   const prisma = getPrisma();
   if (!prisma) {
-    return { error: "التسجيل مش متاح دلوقتي. كلمنا على واتساب." };
+    return { error: await say("التسجيل مش متاح دلوقتي. كلمنا على واتساب.", "Sign-up is unavailable right now. Message us on WhatsApp.") };
   }
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
-    return { error: "الإيميل ده متسجل قبل كده. ادخل على حسابك." };
+    return { error: await say("الإيميل ده متسجل قبل كده. ادخل على حسابك.", "That email is already registered. Log in.") };
   }
   const passwordHash = await bcrypt.hash(password, 12);
   await prisma.user.create({ data: { name, email, passwordHash, role: "student" } });
@@ -100,10 +105,13 @@ export async function requestPasswordReset(formData: FormData): Promise<void> {
       await prisma.passwordReset.deleteMany({ where: { userId: user.id, usedAt: null } });
       await prisma.passwordReset.create({ data: { userId: user.id, tokenHash: hashToken(token), expiresAt } });
       const origin = process.env["AUTH_URL"] ?? "https://courses.remonromany.com";
+      const english = (await getLocale()) === "en";
       await sendMail({
         to: user.email,
-        subject: `تغيير كلمة السر — ${SITE_NAME}`,
-        text: `أهلاً ${user.name}\nغيّر كلمة السر من الرابط ده خلال 30 دقيقة:\n${origin}/reset/${token}\nلو مش إنت اللي طلبت التغيير، سيب الرسالة دي.\n${SITE_NAME}`,
+        subject: english ? `Reset your password — Remon Academy` : `تغيير كلمة السر — ${SITE_NAME}`,
+        text: english
+          ? `Hello ${user.name}\nReset your password from this link within 30 minutes:\n${origin}/reset/${token}\nIf you did not ask for this, ignore the message.\nRemon Academy`
+          : `أهلاً ${user.name}\nغيّر كلمة السر من الرابط ده خلال 30 دقيقة:\n${origin}/reset/${token}\nلو مش إنت اللي طلبت التغيير، سيب الرسالة دي.\n${SITE_NAME}`,
       });
     }
   }

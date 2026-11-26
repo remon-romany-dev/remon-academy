@@ -19,7 +19,7 @@ import { courses, formatEgp, SITE_URL, trackById } from "@/content/site";
 import { getCatalog, getCourse } from "@/lib/catalog";
 import { groupSentence, requestNow } from "@/lib/meetings";
 import { getLocale } from "@/i18n/locale";
-import { localizeCourse, localizeTrack, personCopy } from "@/i18n/localize";
+import { localizeCourse, localizeDiplomas, localizeGoals, localizeTrack, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
 
 export function generateStaticParams() {
@@ -123,17 +123,17 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
         <section className="relative isolate overflow-hidden pt-28 pb-16 lg:pb-24">
           <div className="hero-bg" aria-hidden />
           <div className="relative mx-auto max-w-7xl px-5 md:px-8">
-            <nav aria-label="مسار التنقل" className="mb-8 text-sm text-muted">
+            <nav aria-label={m.course.home} className="mb-8 text-sm text-muted">
               <ol className="flex flex-wrap items-center gap-2">
                 <li>
                   <Link href="/" className="inline-flex min-h-11 items-center hover:text-accent">
-                    الرئيسية
+                    {m.course.home}
                   </Link>
                 </li>
                 <li aria-hidden>/</li>
                 <li>
                   <Link href="/#courses" className="inline-flex min-h-11 items-center hover:text-accent">
-                    الكورسات
+                    {m.nav.courses}
                   </Link>
                 </li>
                 <li aria-hidden>/</li>
@@ -153,13 +153,13 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 <p className="mt-6 max-w-xl text-lg leading-8 text-muted sm:text-xl">{course.summary}</p>
                 <ul className="mt-6 flex flex-wrap gap-2.5">
                   <li className="rounded-full border border-line bg-surface/70 px-4 py-2 text-sm font-medium">
-                    {course.hours} ساعة
+                    {course.hours} {m.catalog.hours}
                   </li>
                   <li className="rounded-full border border-line bg-surface/70 px-4 py-2 text-sm font-medium">
                     {course.attendance}
                   </li>
                   <li className="rounded-full border border-line bg-surface/70 px-4 py-2 text-sm font-medium">
-                    شهادة إتمام
+                    {m.course.certificate}
                   </li>
                 </ul>
                 {nextGroup ? (
@@ -169,11 +169,24 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 ) : null}
                 {places.length > 0 ? (
                   <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
-                    {places.map((place) => (
-                      <Link key={place.href} href={place.href} className="text-accent">
-                        {place.label}
-                      </Link>
-                    ))}
+                    {places.map((place) => {
+                      const slugPart = place.href.split("/")[2];
+                      const label =
+                        locale === "ar"
+                          ? place.label
+                          : place.href === "/kids"
+                            ? m.paths.kids
+                            : place.href.startsWith("/goals/")
+                              ? (localizeGoals(locale).find((goal) => goal.slug === slugPart)?.title ?? place.label)
+                              : place.href.startsWith("/diplomas/")
+                                ? (localizeDiplomas(locale).find((diploma) => diploma.slug === slugPart)?.title ?? place.label)
+                                : place.label;
+                      return (
+                        <Link key={place.href} href={place.href} className="text-accent">
+                          {label}
+                        </Link>
+                      );
+                    })}
                   </p>
                 ) : null}
                 <div className="mt-9 flex flex-wrap items-center gap-5">
@@ -279,11 +292,11 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               </Link>
               <dl className="mt-6 space-y-3 text-base">
                 <div className="flex justify-between gap-4 border-b border-line pb-3">
-                  <dt className="text-muted">المدة</dt>
-                  <dd className="font-bold">{course.hours} ساعة</dd>
+                  <dt className="text-muted">{m.course.duration}</dt>
+                  <dd className="font-bold">{course.hours} {m.catalog.hours}</dd>
                 </div>
                 <div className="flex justify-between gap-4 border-b border-line pb-3">
-                  <dt className="text-muted">طريقة التعلم</dt>
+                  <dt className="text-muted">{m.course.method}</dt>
                   <dd className="font-bold">{course.attendance}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
@@ -292,12 +305,12 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     {formatEgp(course.priceEgp)} {m.bundles.currency}
                     {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
                       <span className="mt-1 block text-sm font-medium text-muted">
-                        القائمة المرجعية {formatEgp(course.listPriceEgp)} — أقل بـ{" "}
+                        {m.course.listPrice} {formatEgp(course.listPriceEgp)} — {m.course.lessBy}{" "}
                         {formatEgp(course.listPriceEgp - course.priceEgp)}
                       </span>
                     ) : null}
                     <span className="mt-1 block text-sm font-medium text-muted">
-                      إنستا باي {PAYMENT.instapayAddress} · فودافون كاش {PAYMENT.vodafoneCashNumber}
+                      {m.catalog.pay} {PAYMENT.instapayAddress} · {m.course.vodafone} {PAYMENT.vodafoneCashNumber}
                     </span>
                   </dd>
                 </div>
@@ -311,7 +324,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.related}</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {related.map((item) => {
-                const itemTrack = trackById(item.track);
+                const itemTrack = localizeTrack(trackById(item.track), locale);
                 return (
                   <article
                     key={item.slug}

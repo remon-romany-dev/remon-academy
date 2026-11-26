@@ -100,8 +100,8 @@ export async function SiteFooter() {
         </nav>
       </div>
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-line px-5 py-4 text-sm text-muted md:px-8">
-        <p>© 2026 أكاديمية ريمون · Remon Romany</p>
-        <nav aria-label="روابط قانونية" className="flex flex-wrap">
+        <p>© 2026 {locale === "ar" ? "أكاديمية ريمون" : "Remon Academy"} · Remon Romany</p>
+        <nav aria-label={m.links} className="flex flex-wrap">
           {[
             { href: "/about", label: m.about },
             { href: "/terms", label: m.terms },

@@ -8,13 +8,17 @@ import { PageFrame } from "@/components/site/page-frame";
 import { requireUser } from "@/lib/guards";
 import { canJoinMeeting, courseAllowsHall, formatCairo, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
 import { getPrisma } from "@/lib/prisma";
+import { getCatalog } from "@/lib/catalog";
+import { getLocale } from "@/i18n/locale";
+import { lessonTitle, localizeCourse } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
 export const instant = false;
 
-export const metadata: Metadata = {
-  title: "حسابي",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const english = (await getLocale()) === "en";
+  return { title: english ? "My account" : "حسابي", robots: { index: false, follow: false } };
+}
 
 export default async function AccountPage({
   searchParams,
@@ -22,6 +26,15 @@ export default async function AccountPage({
   searchParams: Promise<{ sent?: string; project?: string; password?: string; profile?: string }>;
 }) {
   await connection();
+  const locale = await getLocale();
+  const english = locale === "en";
+  const copy = messages[locale];
+  const catalog = await getCatalog();
+  const titleOf = (slug: string, fallback: string) => {
+    const found = catalog.find((course) => course.slug === slug);
+    return found ? localizeCourse(found, locale).title : fallback;
+  };
+  const tx = (arabic: string, text: string) => (english ? text : arabic);
   const session = await requireUser();
   const search = await searchParams;
   const prisma = getPrisma();
@@ -50,17 +63,17 @@ export default async function AccountPage({
   const submitted = new Map(submissions.map((item) => [item.courseId, item]));
   const referenceByCourse = new Map(pendingPayments.flatMap((payment) => (payment.reference ? [[payment.courseId, payment.reference] as const] : [])));
   const passwordNote = {
-    ok: "كلمة السر اتغيرت.",
-    short: "كلمة السر الجديدة لازم تبقى 8 حروف على الأقل.",
-    bad: "كلمة السر الحالية غلط.",
-    off: "تغيير كلمة السر مش متاح دلوقتي.",
+    ok: tx("كلمة السر اتغيرت.", "The password changed."),
+    short: tx("كلمة السر الجديدة لازم تبقى 8 حروف على الأقل.", "The new password needs at least 8 characters."),
+    bad: tx("كلمة السر الحالية غلط.", "The current password is wrong."),
+    off: tx("تغيير كلمة السر مش متاح دلوقتي.", "Changing the password is unavailable right now."),
   } as const;
   const passwordKey = search.password;
   const passwordMessage = passwordKey === "ok" || passwordKey === "short" || passwordKey === "bad" || passwordKey === "off" ? passwordNote[passwordKey] : null;
   const profileNote = {
-    ok: "بياناتك اتسجلت.",
-    bad: "راجع الاسم والموبايل.",
-    off: "تعديل البيانات مش متاح دلوقتي.",
+    ok: tx("بياناتك اتسجلت.", "Your details were saved."),
+    bad: tx("راجع الاسم والموبايل.", "Check the name and the phone number."),
+    off: tx("تعديل البيانات مش متاح دلوقتي.", "Editing details is unavailable right now."),
   } as const;
   const profileKey = search.profile;
   const profileMessage = profileKey === "ok" || profileKey === "bad" || profileKey === "off" ? profileNote[profileKey] : null;
@@ -77,54 +90,54 @@ export default async function AccountPage({
     <PageFrame wide>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-3 text-base font-bold text-accent">حسابي</p>
-          <h1 className="font-display text-4xl font-black">أهلاً {displayName}</h1>
+          <p className="mb-3 text-base font-bold text-accent">{tx("حسابي", "My account")}</p>
+          <h1 className="font-display text-4xl font-black">{tx("أهلاً", "Hello")} {displayName}</h1>
         </div>
         <form action={logoutAction}>
           <button type="submit" className={ghostButtonClass}>
-            خروج
+            {tx("خروج", "Log out")}
           </button>
         </form>
       </div>
       {search.sent === "1" ? (
         <p className="mt-6 rounded-2xl border border-line bg-surface p-4 text-base leading-7">
-          استلمنا طلب التحويل. بعد مراجعة الإيصال الكورس هيتفتح هنا، وهتوصلك رسالة على الإيميل.
+          {tx("استلمنا طلب التحويل. بعد مراجعة الإيصال الكورس هيتفتح هنا، وهتوصلك رسالة على الإيميل.", "We received the transfer. After the receipt is checked, the course opens here and you get an email.")}
         </p>
       ) : null}
       {search.project === "1" ? (
-        <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-base leading-7">المشروع اتسجل.</p>
+        <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-base leading-7">{tx("المشروع اتسجل.", "The project was saved.")}</p>
       ) : null}
       {search.project === "bad" ? (
-        <p className="mt-4 text-sm font-bold text-red-300">حط رابط المشروع كامل، ويبدأ بـ http أو https.</p>
+        <p className="mt-4 text-sm font-bold text-red-300">{tx("حط رابط المشروع كامل، ويبدأ بـ http أو https.", "Enter the full project link, starting with http or https.")}</p>
       ) : null}
       {passwordMessage ? <p className="mt-4 text-sm font-bold text-accent">{passwordMessage}</p> : null}
       {profileMessage ? <p className="mt-4 text-sm font-bold text-accent">{profileMessage}</p> : null}
       {nextMeeting && nextCourse ? (
         <section className="mt-8 rounded-3xl border border-line bg-surface p-6">
-          <p className="text-sm font-bold text-accent">الحصة الجاية</p>
+          <p className="text-sm font-bold text-accent">{copy.account.next}</p>
           <h2 className="font-display mt-2 text-3xl font-black">{nextMeeting.title}</h2>
           <p className="mt-2 text-base text-muted">
-            {nextCourse.title} · {formatCairo(nextMeeting.startsAt)}
+            {titleOf(nextCourse.slug, nextCourse.title)} · {formatCairo(nextMeeting.startsAt, locale)}
             {nextMeeting.place ? ` · ${nextMeeting.place}` : ""}
           </p>
           {nextMeeting.kind === "online" && nextMeeting.meetUrl ? (
             <a href={nextMeeting.meetUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass} mt-5`}>
-              ادخل الحصة
+              {copy.account.join}
             </a>
           ) : null}
         </section>
       ) : null}
       {session.user.role === "admin" ? (
         <Link href="/admin" className="mt-6 inline-flex font-bold text-accent">
-          لوحة الإدارة
+          {tx("لوحة الإدارة", "Admin")}
         </Link>
       ) : null}
       <ul className="mt-8 space-y-4">
         {enrollments.length === 0 ? (
           <li className="rounded-3xl border border-line bg-surface p-6 text-base leading-7 text-muted">
-            لسه مشتركتش في كورس.{" "}
+            {tx("لسه مشتركتش في كورس.", "You have not joined a course yet.")}{" "}
             <Link href="/#courses" className="font-bold text-accent">
-              شوف الكورسات
+              {copy.nav.coursesCta}
             </Link>
           </li>
         ) : (
@@ -138,17 +151,17 @@ export default async function AccountPage({
             return (
               <li key={enrollment.id} className="rounded-3xl border border-line bg-surface p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
-                  <h2 className="font-display text-2xl font-black">{enrollment.course.title}</h2>
+                  <h2 className="font-display text-2xl font-black">{titleOf(enrollment.course.slug, enrollment.course.title)}</h2>
                   <span className="rounded-full bg-background px-3 py-1 text-sm font-bold">
-                    {open ? "مفتوح" : "مستني تأكيد الدفع"}
+                    {open ? tx("مفتوح", "Open") : tx("مستني تأكيد الدفع", "Waiting for payment")}
                   </span>
                 </div>
                 <p className="mt-3 text-sm text-muted">
-                  {studyModeLabel(enrollment.mode)} · {finished} من {total} دروس · {percent}%
+                  {studyModeLabel(enrollment.mode, locale)} · {finished} {tx("من", "of")} {total} {tx("دروس", "lessons")} · {percent}%
                 </p>
                 {!open && referenceByCourse.get(enrollment.course.id) ? (
                   <p className="mt-2 text-sm text-muted" dir="ltr">
-                    رقم العملية: {referenceByCourse.get(enrollment.course.id)}
+                    {tx("رقم العملية", "Reference")}: {referenceByCourse.get(enrollment.course.id)}
                   </p>
                 ) : null}
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
@@ -162,9 +175,9 @@ export default async function AccountPage({
                       return (
                         <li key={lesson.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                           <span>
-                            {lesson.position}. {lesson.title}
+                            {lesson.position}. {lessonTitle(enrollment.course.slug, lesson.position, lesson.title, locale)}
                           </span>
-                          <span className="text-muted">{mark ? `خلّصها ${formatCairo(mark.completedAt)}` : "لسه"}</span>
+                          <span className="text-muted">{mark ? `${tx("خلّصها", "Done")} ${formatCairo(mark.completedAt, locale)}` : tx("لسه", "Not yet")}</span>
                         </li>
                       );
                     })}
@@ -173,24 +186,24 @@ export default async function AccountPage({
                   <form action={updateStudyMode} className="mt-4 flex flex-wrap items-end gap-3">
                     <input type="hidden" name="slug" value={enrollment.course.slug} />
                     <label className="text-sm font-bold">
-                      طريقة الحضور
+                      {tx("طريقة الحضور", "How you attend")}
                       <select name="mode" defaultValue={enrollment.mode} className={fieldClass}>
-                        <option value="online">أونلاين</option>
-                        <option value="hall">حضوري</option>
+                        <option value="online">{tx("أونلاين", "Online")}</option>
+                        <option value="hall">{tx("حضوري", "In the hall")}</option>
                       </select>
                     </label>
                     <button type="submit" className={ghostButtonClass}>
-                      غيّر
+                      {tx("غيّر", "Change")}
                     </button>
                   </form>
                 ) : null}
                 <div className="mt-5 flex flex-wrap gap-3">
                   <Link href={`/learn/${enrollment.course.slug}`} className="font-bold text-accent">
-                    {open ? "كمّل المنهج" : "شوف المنهج"}
+                    {open ? copy.account.syllabus : copy.account.preview}
                   </Link>
                   {ready ? (
                     <Link href={`/account/certificate/${enrollment.course.slug}`} className="font-bold text-accent">
-                      الشهادة
+                      {tx("الشهادة", "Certificate")}
                     </Link>
                   ) : null}
                 </div>
@@ -201,17 +214,23 @@ export default async function AccountPage({
                       .map((meeting) => {
                         const mark = meeting.attendance[0];
                         const past = meeting.startsAt.getTime() < Date.now();
-                        const attendanceLabel = mark ? (mark.present ? "حاضر" : "غايب") : past ? "لسه متسجلش" : "لسه محصلتش";
+                        const attendanceLabel = mark
+                          ? mark.present
+                            ? tx("حاضر", "Present")
+                            : tx("غايب", "Absent")
+                          : past
+                            ? tx("لسه متسجلش", "Not recorded yet")
+                            : tx("لسه محصلتش", "Not held yet");
                         return (
                           <li key={meeting.id} className="rounded-2xl border border-line px-4 py-3">
                             <p className="font-bold">{meeting.title}</p>
                             <p className="mt-1 text-sm text-muted">
-                              {formatCairo(meeting.startsAt)} · {meetingKindLabel(meeting.kind)} · {attendanceLabel}
+                              {formatCairo(meeting.startsAt, locale)} · {meetingKindLabel(meeting.kind, locale)} · {attendanceLabel}
                               {meeting.place ? ` · ${meeting.place}` : ""}
                             </p>
                             {meeting.kind === "online" && meeting.meetUrl && canJoinMeeting(meeting.startsAt) ? (
                               <a href={meeting.meetUrl} target="_blank" rel="noopener noreferrer" className={`${buttonClass} mt-3`}>
-                                ادخل الحصة
+                                {copy.account.join}
                               </a>
                             ) : null}
                           </li>
@@ -222,21 +241,21 @@ export default async function AccountPage({
                 {open ? (
                   <form id={`project-${enrollment.course.slug}`} action={submitProject} className="mt-5 space-y-3">
                     <input type="hidden" name="slug" value={enrollment.course.slug} />
-                    <p className="text-sm font-bold">المشروع النهائي</p>
+                    <p className="text-sm font-bold">{tx("المشروع النهائي", "Final project")}</p>
                     <label className="block text-sm">
-                      رابط المشروع
+                      {tx("رابط المشروع", "Project link")}
                       <input name="url" type="url" required defaultValue={project?.url ?? ""} dir="ltr" placeholder="https://" className={fieldClass} />
                     </label>
                     <label className="block text-sm">
-                      ملاحظة
+                      {tx("ملاحظة", "Note")}
                       <input name="note" defaultValue={project?.note ?? ""} maxLength={500} className={fieldClass} />
                     </label>
                     <button type="submit" className={buttonClass}>
-                      {project ? "حدّث التسليم" : "سلّم المشروع"}
+                      {project ? tx("حدّث التسليم", "Update the submission") : tx("سلّم المشروع", "Submit the project")}
                     </button>
-                    {project?.reviewed ? <p className="text-sm text-muted">التسليم اتراجع.</p> : null}
-                    {project && !project.reviewed ? <p className="text-sm text-muted">التسليم متسجل ومستني المراجعة.</p> : null}
-                    {project && percent < 100 ? <p className="text-sm text-muted">خلّص الدروس عشان الشهادة.</p> : null}
+                    {project?.reviewed ? <p className="text-sm text-muted">{tx("التسليم اتراجع.", "The submission was reviewed.")}</p> : null}
+                    {project && !project.reviewed ? <p className="text-sm text-muted">{tx("التسليم متسجل ومستني المراجعة.", "The submission is saved and waiting for review.")}</p> : null}
+                    {project && percent < 100 ? <p className="text-sm text-muted">{tx("خلّص الدروس عشان الشهادة.", "Finish the lessons to get the certificate.")}</p> : null}
                   </form>
                 ) : null}
               </li>
@@ -245,31 +264,31 @@ export default async function AccountPage({
         )}
       </ul>
       <form action={updateProfile} className="mt-10 max-w-md space-y-4 rounded-3xl border border-line bg-surface p-6">
-        <h2 className="font-display text-2xl font-black">بياناتك</h2>
+        <h2 className="font-display text-2xl font-black">{tx("بياناتك", "Your details")}</h2>
         <label className="block text-sm font-bold">
-          الاسم
+          {tx("الاسم", "Name")}
           <input name="name" required defaultValue={displayName ?? ""} className={fieldClass} />
         </label>
         <label className="block text-sm font-bold">
-          الموبايل
+          {tx("الموبايل", "Phone")}
           <input name="phone" defaultValue={profile?.phone ?? ""} dir="ltr" placeholder="01xxxxxxxxx" className={fieldClass} />
         </label>
         <button type="submit" className={buttonClass}>
-          احفظ
+          {tx("احفظ", "Save")}
         </button>
       </form>
       <form action={changePassword} className="mt-6 max-w-md space-y-4 rounded-3xl border border-line bg-surface p-6">
-        <h2 className="font-display text-2xl font-black">تغيير كلمة السر</h2>
+        <h2 className="font-display text-2xl font-black">{tx("تغيير كلمة السر", "Change password")}</h2>
         <label className="block text-sm font-bold">
-          كلمة السر الحالية
+          {tx("كلمة السر الحالية", "Current password")}
           <input name="current" type="password" required autoComplete="current-password" dir="ltr" className={fieldClass} />
         </label>
         <label className="block text-sm font-bold">
-          كلمة السر الجديدة
+          {tx("كلمة السر الجديدة", "New password")}
           <input name="password" type="password" required minLength={8} autoComplete="new-password" dir="ltr" className={fieldClass} />
         </label>
         <button type="submit" className={buttonClass}>
-          احفظ
+          {tx("احفظ", "Save")}
         </button>
       </form>
     </PageFrame>

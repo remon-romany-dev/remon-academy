@@ -5,11 +5,17 @@ import { getLocale } from "@/i18n/locale";
 import { localizeGoals } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
 
-export const metadata: Metadata = {
-  title: "طريق الشغل",
-  description: "اختار طريق مبتدئ أو مطوّر أو IT. كل طريق كورسات بالترتيب، مش قائمة من غير هدف.",
-  alternates: { canonical: "/goals" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "en" ? "Career paths" : "طريق الشغل",
+    description:
+      locale === "en"
+        ? "Choose a beginner, developer, or IT path. Each path is courses in order, not a list without a goal."
+        : "اختار طريق مبتدئ أو مطوّر أو IT. كل طريق كورسات بالترتيب، مش قائمة من غير هدف.",
+    alternates: { canonical: "/goals" },
+  };
+}
 
 export default async function GoalsPage() {
   const locale = await getLocale();

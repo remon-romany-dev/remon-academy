@@ -53,8 +53,8 @@ function newCode(): string {
   return `RA-${body}`;
 }
 
-export function formatCertificateDate(date: Date): string {
-  return new Intl.DateTimeFormat("ar-EG", { dateStyle: "long", timeZone: "Africa/Cairo" }).format(date);
+export function formatCertificateDate(date: Date, locale: "ar" | "en" = "ar"): string {
+  return new Intl.DateTimeFormat(locale === "en" ? "en-GB" : "ar-EG", { dateStyle: "long", timeZone: "Africa/Cairo" }).format(date);
 }
 
 export async function issueCertificate(userId: string, slug: string): Promise<IssuedCertificate | null> {

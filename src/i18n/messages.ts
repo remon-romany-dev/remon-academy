@@ -25,7 +25,101 @@ export type Messages = {
   faq: { eyebrow: string; title: string; body: string; items: { q: string; a: string }[] };
   final: { title: string; body: string; cta: string };
   footer: { blurb: string; tracks: string; allCourses: string; links: string; goals: string; diplomas: string; kids: string; verify: string; how: string; team: string; faq: string; portfolio: string; about: string; terms: string; privacy: string; refund: string };
-  course: { outcomes: string; syllabus: string; who: string; syllabusOpen: string; sessions: string; seeSyllabus: string; subscribe: string; price: string; openSyllabus: string; book: string; related: string };
+  course: {
+    outcomes: string;
+    syllabus: string;
+    who: string;
+    syllabusOpen: string;
+    sessions: string;
+    seeSyllabus: string;
+    subscribe: string;
+    price: string;
+    openSyllabus: string;
+    book: string;
+    related: string;
+    home: string;
+    certificate: string;
+    duration: string;
+    method: string;
+    listPrice: string;
+    lessBy: string;
+    vodafone: string;
+  };
+  checkout: {
+    back: string;
+    title: string;
+    intro: string;
+    payNote: string;
+    stepTransfer: string;
+    transferTo: string;
+    instapay: string;
+    vodafone: string;
+    stepRecord: string;
+    attendance: string;
+    online: string;
+    hall: string;
+    onlineOnly: string;
+    paidInstapay: string;
+    paidVodafone: string;
+    reference: string;
+    recorded: string;
+    login: string;
+    register: string;
+    linkPayment: string;
+    sendReceipt: string;
+    stepLearn: string;
+    afterPay: string;
+    duration: string;
+    method: string;
+    total: string;
+    priceNote: string;
+    refund: string;
+    receipt: string;
+  };
+  contact: { eyebrow: string; title: string; body: string; whatsapp: string; email: string; linkedin: string; wa: string };
+  reviews: { eyebrow: string; title: string; items: { quote: string; course: string }[] };
+  learn: {
+    locked: string;
+    lockedBody: string;
+    subscribe: string;
+    join: string;
+    done: string;
+    markDone: string;
+    login: string;
+    progress: string;
+    afterPay: string;
+    finished: string;
+    open: string;
+  };
+  auth: {
+    account: string;
+    loginTitle: string;
+    loginBody: string;
+    login: string;
+    resetDone: string;
+    forgot: string;
+    noAccount: string;
+    registerLink: string;
+    registerTitle: string;
+    registerBody: string;
+    create: string;
+    hasAccount: string;
+    name: string;
+    email: string;
+    password: string;
+    pending: string;
+    forgotTitle: string;
+    sent: string;
+    sentMissing: string;
+    whatsapp: string;
+    expired: string;
+    forgotHint: string;
+    sendLink: string;
+    backLogin: string;
+  };
+  stage: { badge: string; marketing: string; ai: string; certificate: string; afterProject: string; aria: string };
+  verify: { eyebrow: string; title: string; body: string; code: string; submit: string; bad: string };
+  missing: { title: string; body: string; home: string; courses: string };
   player: string;
   account: { next: string; join: string; syllabus: string; preview: string };
 };
@@ -116,6 +210,123 @@ const ar: Messages = {
     openSyllabus: "افتح المنهج",
     book: "احجز على واتساب",
     related: "كورسات تانية",
+    home: "الرئيسية",
+    certificate: "شهادة إتمام",
+    duration: "المدة",
+    method: "طريقة التعلم",
+    listPrice: "القائمة المرجعية",
+    lessBy: "أقل بـ",
+    vodafone: "فودافون كاش",
+  },
+  checkout: {
+    back: "رجوع لصفحة الكورس",
+    title: "الاشتراك في",
+    intro: "حوّل على إنستا باي أو فودافون كاش، وبعد المراجعة الكورس يتفتح في حسابك.",
+    payNote: "اختار إنستا باي أو فودافون كاش.",
+    stepTransfer: "التحويل",
+    transferTo: "على واحد من الرقمين",
+    instapay: "إنستا باي",
+    vodafone: "فودافون كاش",
+    stepRecord: "سجّل التحويل",
+    attendance: "طريقة الحضور",
+    online: "أونلاين: حصص على Google Meet",
+    hall: "حضوري: حضور القاعة",
+    onlineOnly: "الكورس ده أونلاين فقط.",
+    paidInstapay: "حوّلت على إنستا باي",
+    paidVodafone: "حوّلت على فودافون كاش",
+    reference: "رقم العملية لو ظاهر في التحويل",
+    recorded: "سجّلت التحويل",
+    login: "ادخل",
+    register: "سجّل حساب",
+    linkPayment: "عشان نربط التحويل بيك.",
+    sendReceipt: "ابعت الإيصال على واتساب",
+    stepLearn: "ابدأ التعلم",
+    afterPay: "بعد تأكيد التحويل الكورس يظهر في حسابك. للمساعدة:",
+    duration: "المدة",
+    method: "طريقة التعلم",
+    total: "الإجمالي",
+    priceNote: "السعر بالجنيه. الاسترجاع خلال 7 أيام بشروط، اقرا",
+    refund: "سياسة الاسترجاع",
+    receipt: "أهلاً، حوّلت {price} جنيه للاشتراك في كورس {title}. دي صورة الإيصال، واسمي: ",
+  },
+  contact: {
+    eyebrow: "تواصل",
+    title: "عندك سؤال قبل ما تشترك؟",
+    body: "كلمني مباشرة وهرد عليك بنفسي: تساعدك تختار الكورس المناسب، أو تعرف المواعيد والأسعار.",
+    whatsapp: "واتساب",
+    email: "الإيميل",
+    linkedin: "لينكدإن",
+    wa: "أهلاً، عايز أعرف أكتر عن كورسات أكاديمية ريمون",
+  },
+  reviews: {
+    eyebrow: "الآراء",
+    title: "آراء عن الكورسات",
+    items: [
+      { quote: "الشرح بيقول ليه الخطوة بتتعمل، مش أحفظ الأمر وخلاص. هكمّل الباقي.", course: "Full Stack React + Node" },
+      { quote: "حبيت إن المشروع في الآخر حاجة أقدر أحطها في البورتفوليو، مش تمرين يتقفل عليه الملف.", course: "UI/UX" },
+      { quote: "الشرح هادي وعلى شغل حقيقي. عرفت أفرق بين الأداة والنتيجة المطلوبة مني.", course: "التسويق الرقمي" },
+    ],
+  },
+  learn: {
+    locked: "الدرس مقفول",
+    lockedBody: "المنهج ظاهر. باقي الدروس بتتفتح بعد تأكيد الاشتراك، والحصة أونلاين أو في القاعة.",
+    subscribe: "اشترك في الكورس",
+    join: "ادخل الحصة",
+    done: "الدرس متسجل كمكتمل",
+    markDone: "خلّصت الدرس",
+    login: "ادخل",
+    progress: "عشان يتسجل تقدّمك.",
+    afterPay: "بعد الاشتراك",
+    finished: "خلّصها",
+    open: "مفتوح",
+  },
+  auth: {
+    account: "الحساب",
+    loginTitle: "ادخل على حسابك",
+    loginBody: "من هنا تشوف كورساتك وتقدّمك وشهادتك.",
+    login: "دخول",
+    resetDone: "كلمة السر اتغيرت. ادخل بالجديدة.",
+    forgot: "نسيت كلمة السر؟",
+    noAccount: "معندكش حساب؟",
+    registerLink: "سجّل حساب جديد",
+    registerTitle: "سجّل حسابك",
+    registerBody: "اكتب اسمك وإيميلك وكلمة سر. جيميل أو أي إيميل تاني، والحساب بيتفتح بعد تأكيد الدفع.",
+    create: "إنشاء الحساب",
+    hasAccount: "عندك حساب؟",
+    name: "الاسم",
+    email: "الإيميل",
+    password: "كلمة السر",
+    pending: "لحظة...",
+    forgotTitle: "استعادة كلمة السر",
+    sent: "لو الإيميل ده متسجل، هتوصلك رسالة فيها رابط تغيير كلمة السر. الرابط يشتغل 30 دقيقة.",
+    sentMissing: "لو الرسالة متوصلتش، ابعتلنا على واتساب وبنرجّع لك الدخول.",
+    whatsapp: "واتساب",
+    expired: "الرابط خلّص أو اتستخدم. اطلب واحد جديد.",
+    forgotHint: "اكتب إيميل الحساب، وهنبعتلك رابط تغيير كلمة السر.",
+    sendLink: "ابعت الرابط",
+    backLogin: "رجوع للدخول",
+  },
+  stage: {
+    badge: "أونلاين أو قاعة",
+    marketing: "تسويق",
+    ai: "ذكاء اصطناعي",
+    certificate: "شهادة إتمام",
+    afterProject: "بعد ما تخلص مشروعك",
+    aria: "معاينة لدرس داخل أكاديمية ريمون: محرر كود، شريط تقدّم، وشهادة إتمام",
+  },
+  verify: {
+    eyebrow: "الشهادة",
+    title: "تحقق من رقم الشهادة",
+    body: "اكتب الرقم المكتوب على الشهادة. الصفحة دي مفتوحة لأي حد، من غير حساب.",
+    code: "رقم التحقق",
+    submit: "راجع الرقم",
+    bad: "الرقم ناقص أو شكله مش زي الشهادة.",
+  },
+  missing: {
+    title: "الصفحة دي مش موجودة",
+    body: "ممكن الرابط اتغيّر أو اتكتب غلط. ارجع للرئيسية أو شوف الكورسات المتاحة.",
+    home: "الرئيسية",
+    courses: "شوف الكورسات",
   },
   player: "الفيديو المسجّل لسه مش متترفع. الحصة دلوقتي أونلاين على Google Meet أو في القاعة، ولما يتسجل الفيديو هيظهر هنا.",
   account: { next: "الحصة الجاية", join: "ادخل الحصة", syllabus: "كمّل المنهج", preview: "شوف المنهج" },
@@ -211,6 +422,123 @@ const en: Messages = {
     openSyllabus: "Open the syllabus",
     book: "Book on WhatsApp",
     related: "Other courses",
+    home: "Home",
+    certificate: "Completion certificate",
+    duration: "Length",
+    method: "How you attend",
+    listPrice: "List price",
+    lessBy: "less by",
+    vodafone: "Vodafone Cash",
+  },
+  checkout: {
+    back: "Back to the course",
+    title: "Join",
+    intro: "Transfer with InstaPay or Vodafone Cash. After the receipt is checked, the course opens in your account.",
+    payNote: "Choose InstaPay or Vodafone Cash.",
+    stepTransfer: "Transfer",
+    transferTo: "to one of these numbers",
+    instapay: "InstaPay",
+    vodafone: "Vodafone Cash",
+    stepRecord: "Record the transfer",
+    attendance: "How you will attend",
+    online: "Online: classes on Google Meet",
+    hall: "In the hall",
+    onlineOnly: "This course is online only.",
+    paidInstapay: "I transferred with InstaPay",
+    paidVodafone: "I transferred with Vodafone Cash",
+    reference: "Transfer reference, if it is shown",
+    recorded: "I recorded the transfer",
+    login: "Log in",
+    register: "Create an account",
+    linkPayment: "so we can attach the transfer to you.",
+    sendReceipt: "Send the receipt on WhatsApp",
+    stepLearn: "Start learning",
+    afterPay: "After the transfer is confirmed, the course shows in your account. Help:",
+    duration: "Length",
+    method: "How you attend",
+    total: "Total",
+    priceNote: "Price in Egyptian pounds. Refunds within 7 days under the",
+    refund: "refund policy",
+    receipt: "Hello, I transferred {price} EGP for {title}. This is the receipt, and my name is: ",
+  },
+  contact: {
+    eyebrow: "Contact",
+    title: "A question before you join?",
+    body: "Message me directly and I reply myself, whether you are choosing a course or asking about times and prices.",
+    whatsapp: "WhatsApp",
+    email: "Email",
+    linkedin: "LinkedIn",
+    wa: "Hello, I want to know more about Remon Academy courses",
+  },
+  reviews: {
+    eyebrow: "Opinions",
+    title: "Opinions about the courses",
+    items: [
+      { quote: "The explanation says why the step is done, instead of memorizing the command. I will finish the rest.", course: "Full Stack React + Node" },
+      { quote: "The final project is something I can put in a portfolio, not an exercise that gets closed and forgotten.", course: "UI/UX" },
+      { quote: "The teaching is calm and based on real work. I could tell the tool apart from the result I was asked for.", course: "Digital marketing" },
+    ],
+  },
+  learn: {
+    locked: "Lesson locked",
+    lockedBody: "The syllabus is visible. The other lessons open after payment, and class is online or in the hall.",
+    subscribe: "Join the course",
+    join: "Join the class",
+    done: "Marked complete",
+    markDone: "I finished this lesson",
+    login: "Log in",
+    progress: "so your progress is saved.",
+    afterPay: "After you join",
+    finished: "Done",
+    open: "Open",
+  },
+  auth: {
+    account: "Account",
+    loginTitle: "Log in",
+    loginBody: "From here you see your courses, progress, and certificate.",
+    login: "Log in",
+    resetDone: "The password changed. Log in with the new one.",
+    forgot: "Forgot your password?",
+    noAccount: "No account yet?",
+    registerLink: "Create one",
+    registerTitle: "Create your account",
+    registerBody: "Enter your name, email, and a password. Any email works. The course opens after payment is confirmed.",
+    create: "Create the account",
+    hasAccount: "Already have an account?",
+    name: "Name",
+    email: "Email",
+    password: "Password",
+    pending: "One moment...",
+    forgotTitle: "Reset your password",
+    sent: "If that email is registered, you will get a reset link. The link works for 30 minutes.",
+    sentMissing: "If the message does not arrive, WhatsApp us and we will restore access.",
+    whatsapp: "WhatsApp",
+    expired: "That link expired or was already used. Ask for a new one.",
+    forgotHint: "Enter the account email and we will send a reset link.",
+    sendLink: "Send the link",
+    backLogin: "Back to log in",
+  },
+  stage: {
+    badge: "Online or hall",
+    marketing: "Marketing",
+    ai: "Artificial intelligence",
+    certificate: "Completion certificate",
+    afterProject: "After you finish your project",
+    aria: "A preview of a lesson at Remon Academy: a code editor, progress, and a certificate",
+  },
+  verify: {
+    eyebrow: "Certificate",
+    title: "Check a certificate number",
+    body: "Enter the number printed on the certificate. This page is open to anyone, without an account.",
+    code: "Verification number",
+    submit: "Check the number",
+    bad: "The number is missing or does not look like a certificate code.",
+  },
+  missing: {
+    title: "This page does not exist",
+    body: "The link may have changed or been typed wrong. Go home or see the courses.",
+    home: "Home",
+    courses: "See courses",
   },
   player: "The recording is not uploaded yet. Class is on Google Meet or in the hall, and the video appears here when it is added.",
   account: { next: "Next class", join: "Join the class", syllabus: "Continue the syllabus", preview: "See the syllabus" },

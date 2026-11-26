@@ -20,11 +20,17 @@ const notes = {
   },
 } as const;
 
-export const metadata: Metadata = {
-  title: "كورسات الأطفال",
-  description: "برمجة ورسم وذكاء اصطناعي للأطفال، مع متابعة ولي الأمر. مش مسار شغل.",
-  alternates: { canonical: "/kids" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+    title: locale === "en" ? "Kids courses" : "كورسات الأطفال",
+    description:
+      locale === "en"
+        ? "Programming, drawing, and AI for children, with a parent in the class. This is not a job path."
+        : "برمجة ورسم وذكاء اصطناعي للأطفال، مع متابعة ولي الأمر. مش مسار شغل.",
+    alternates: { canonical: "/kids" },
+  };
+}
 
 export default async function KidsPage() {
   const locale = await getLocale();

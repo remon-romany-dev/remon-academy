@@ -47,11 +47,18 @@ const wide: Record<TrackId, boolean> = {
   "data-science": false,
 };
 
-const badges: Record<string, string> = {
-  "fullstack-react-node": "الأكثر طلبًا",
-  "ui-ux": "للمبتدئ",
-  "graphic-design": "بورتفوليو",
-};
+const badges = {
+  ar: {
+    "fullstack-react-node": "الأكثر طلبًا",
+    "ui-ux": "للمبتدئ",
+    "graphic-design": "بورتفوليو",
+  },
+  en: {
+    "fullstack-react-node": "Most requested",
+    "ui-ux": "For beginners",
+    "graphic-design": "Portfolio",
+  },
+} as const;
 const previewAll = [
   "fullstack-react-node",
   "ui-ux",
@@ -128,7 +135,9 @@ function TrackCard({
             </svg>
           </a>
           <a
-            href={whatsappLink(`أهلاً، عايز أعرف أنسب كورس في مسار ${track.title}`)}
+            href={whatsappLink(
+              locale === "ar" ? `أهلاً، عايز أعرف أنسب كورس في مسار ${track.title}` : `Hello, I want the right course in the ${track.title} track`,
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="relative z-10 mt-3 inline-flex min-h-11 w-fit items-center text-sm font-bold text-[var(--tc)]"
@@ -206,7 +215,7 @@ export async function Catalog() {
           </Reveal>
 
           <nav
-            aria-label="فلترة الكورسات حسب المسار"
+            aria-label={locale === "ar" ? "فلترة الكورسات حسب المسار" : "Filter courses by track"}
             className="-mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:flex-wrap md:px-0"
           >
             {pills.map((pill) => (
@@ -249,8 +258,10 @@ export async function Catalog() {
                     <span className="w-fit rounded-full bg-[var(--tc-soft)] px-3 py-1 text-sm font-bold text-[var(--tc)]">
                       {track.title}
                     </span>
-                    {badges[course.slug] ? (
-                      <span className="w-fit rounded-full border border-line px-3 py-1 text-sm font-bold">{badges[course.slug]}</span>
+                    {badges[locale][course.slug as keyof (typeof badges)["ar"]] ? (
+                      <span className="w-fit rounded-full border border-line px-3 py-1 text-sm font-bold">
+                        {badges[locale][course.slug as keyof (typeof badges)["ar"]]}
+                      </span>
                     ) : null}
                   </span>
                   <h3 className="font-display mt-6 text-2xl leading-snug font-black">
@@ -294,12 +305,14 @@ export async function Catalog() {
               </div>
               <label htmlFor="show-rest" className="show-rest mx-auto mt-8 flex min-h-12 w-fit cursor-pointer items-center rounded-full bg-accent px-6 text-base font-bold text-accent-ink">
                 <span className="show-rest-more">{locale === "ar" ? "اعرض الباقي" : "Show the rest"}</span>
-                <span className="show-rest-less">عرض أقل</span>
+                <span className="show-rest-less">{locale === "ar" ? "عرض أقل" : "Show less"}</span>
               </label>
             </>
           ) : null}
           <p className="mt-8 text-sm text-muted">
-            الأسعار بالجنيه، وأقل من القائمة المرجعية المنشورة لنفس البرنامج بألف أو ألفين. الكورس القصير اللي سعره أصلًا تحت ٤٠٠٠ فضل زي ما هو.
+            {locale === "ar"
+              ? "الأسعار بالجنيه، وأقل من القائمة المرجعية المنشورة لنفس البرنامج بألف أو ألفين. الكورس القصير اللي سعره أصلًا تحت ٤٠٠٠ فضل زي ما هو."
+              : "Prices are in Egyptian pounds, and 1,000 or 2,000 under the published list for the same program. A short course already under 4,000 stays as it is."}
           </p>
         </div>
       </section>

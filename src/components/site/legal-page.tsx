@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { getLocale } from "@/i18n/locale";
 export type LegalSection = {
   heading: string;
   paragraphs?: string[];
@@ -16,7 +17,8 @@ type LegalPageProps = {
   children?: ReactNode;
 };
 
-export function LegalPage({ eyebrow, title, intro, updated, sections, children }: LegalPageProps) {
+export async function LegalPage({ eyebrow, title, intro, updated, sections, children }: LegalPageProps) {
+  const locale = await getLocale();
   return (
     <>
       <SiteHeader />
@@ -26,7 +28,7 @@ export function LegalPage({ eyebrow, title, intro, updated, sections, children }
           <p className="mb-3 text-base font-bold text-accent">{eyebrow}</p>
           <h1 className="font-display text-5xl leading-[1.2] font-black sm:text-6xl">{title}</h1>
           <p className="mt-6 text-lg leading-8 text-muted">{intro}</p>
-          <p className="mt-3 text-sm text-muted">آخر تحديث: {updated}</p>
+          <p className="mt-3 text-sm text-muted">{locale === "en" ? "Last updated" : "آخر تحديث"}: {updated}</p>
           <div className="mt-12 space-y-10">
             {sections.map((section) => (
               <section key={section.heading}>

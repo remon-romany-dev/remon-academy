@@ -1,13 +1,17 @@
 import { whatsappLink } from "@/content/contact";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
 /** زر واتساب ثابت في كل الصفحات. */
-export function WhatsAppButton() {
+export async function WhatsAppButton() {
+  const locale = await getLocale();
+  const contact = messages[locale].contact;
   return (
     <a
-      href={whatsappLink("أهلاً، عندي سؤال عن كورسات أكاديمية ريمون")}
+      href={whatsappLink(contact.wa)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="تواصل معنا على واتساب"
+      aria-label={contact.whatsapp}
       className="fixed start-4 bottom-4 z-40 flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-[0_10px_30px_-6px_rgba(37,211,102,0.6)] transition-transform hover:scale-110 sm:start-6 sm:bottom-6"
     >
       <svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden>

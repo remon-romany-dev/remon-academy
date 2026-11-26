@@ -1,14 +1,47 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/site/legal-page";
 import { CONTACT } from "@/content/contact";
+import { getLocale } from "@/i18n/locale";
 
-export const metadata: Metadata = {
-  title: "سياسة الاسترجاع",
-  description: "شروط استرجاع قيمة الاشتراك في كورسات أكاديمية ريمون.",
-  alternates: { canonical: "/refund" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const english = (await getLocale()) === "en";
+  return {
+    title: english ? "Refund policy" : "سياسة الاسترجاع",
+    description: english ? "When a Remon Academy course fee can be refunded." : "شروط استرجاع قيمة الاشتراك في كورسات أكاديمية ريمون.",
+    alternates: { canonical: "/refund" },
+  };
+}
 
-export default function RefundPage() {
+export default async function RefundPage() {
+  const english = (await getLocale()) === "en";
+  if (english) {
+    return (
+      <LegalPage
+        eyebrow="Legal"
+        title="Refund policy"
+        intro="So you can decide calmly: the syllabus is visible before you pay, and class is online or in the hall. If you join and the course does not fit, there is a refund under these conditions."
+        updated="14 November 2026"
+        sections={[
+          {
+            heading: "Who can request a refund",
+            list: ["The request is made within 7 days of joining.", "You have not seen more than 20% of the course lessons."],
+          },
+          {
+            heading: "How to request it",
+            list: [
+              `Send a message on WhatsApp ${CONTACT.phoneDisplay} or to ${CONTACT.email} with your name and the course name.`,
+              "We review the request within 3 business days and reply.",
+              "If the request is accepted, the amount returns by the same payment method.",
+            ],
+          },
+          {
+            heading: "What is not refunded",
+            list: ["After the 7 days have passed.", "If the allowed viewing percentage is passed.", "If the terms of use were broken, such as sharing the account."],
+          },
+        ]}
+      />
+    );
+  }
   return (
     <LegalPage
       eyebrow="قانوني"
@@ -18,10 +51,7 @@ export default function RefundPage() {
       sections={[
         {
           heading: "مين يقدر يسترجع",
-          list: [
-            "طلب الاسترجاع يتقدّم خلال 7 أيام من تاريخ الاشتراك.",
-            "ومتكونش شفت أكتر من 20% من دروس الكورس.",
-          ],
+          list: ["طلب الاسترجاع يتقدّم خلال 7 أيام من تاريخ الاشتراك.", "ومتكونش شفت أكتر من 20% من دروس الكورس."],
         },
         {
           heading: "إزاي تطلب الاسترجاع",

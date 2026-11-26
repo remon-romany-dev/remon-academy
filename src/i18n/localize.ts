@@ -4,14 +4,14 @@ import { diplomas, goals, type Diploma, type Goal } from "@/content/paths";
 import { tracks, type Course, type Track, type TrackId } from "@/content/site";
 import type { Locale } from "@/i18n/locale";
 
-const trackEn: Record<TrackId, { title: string; line: string }> = {
-  programming: { title: "Programming", line: "Full websites and mobile apps" },
-  it: { title: "IT and networks", line: "Computers, support, and networks through CCNA" },
-  design: { title: "Design", line: "Interfaces and user experience, from idea to prototype" },
-  marketing: { title: "Marketing", line: "Ads, content, and growth that can sell" },
-  ai: { title: "Artificial intelligence", line: "Tools and automation for the work you already do" },
-  "data-analysis": { title: "Data analysis", line: "Excel, SQL, and dashboards that read the numbers" },
-  "data-science": { title: "Data science", line: "Statistics, Python, and models that forecast" },
+const trackEn: Record<TrackId, { title: string; line: string; tags: string[] }> = {
+  programming: { title: "Programming", line: "Full websites and mobile apps", tags: ["React", "Flutter", "Android", "Laravel"] },
+  it: { title: "IT and networks", line: "Computers, support, and networks through CCNA", tags: ["ICDL", "Support", "CCNA", "Security"] },
+  design: { title: "Design", line: "Interfaces and user experience, from idea to prototype", tags: ["Figma", "Photoshop", "Illustrator", "Social"] },
+  marketing: { title: "Marketing", line: "Ads, content, and growth that can sell", tags: ["Social", "Content", "Ads", "SEO"] },
+  ai: { title: "Artificial intelligence", line: "Tools and automation for the work you already do", tags: ["Prompting", "GenAI", "Agents"] },
+  "data-analysis": { title: "Data analysis", line: "Excel, SQL, and dashboards that read the numbers", tags: ["Excel", "SQL", "Power BI"] },
+  "data-science": { title: "Data science", line: "Statistics, Python, and models that forecast", tags: ["Python", "Statistics", "Forecasting"] },
 };
 
 const goalEn: Record<Goal["slug"], { title: string; line: string; outcome: string }> = {
@@ -56,7 +56,7 @@ export function localizeTrack(track: Track, locale: Locale): Track {
     return track;
   }
   const copy = trackEn[track.id];
-  return { ...track, title: copy.title, line: copy.line };
+  return { ...track, title: copy.title, line: copy.line, tags: copy.tags };
 }
 
 export function localizeTracks(locale: Locale): Track[] {
