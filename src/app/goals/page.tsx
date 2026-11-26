@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/site/page-frame";
-import { goals } from "@/content/paths";
+import { getLocale } from "@/i18n/locale";
+import { localizeGoals } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "طريق الشغل",
@@ -9,13 +11,18 @@ export const metadata: Metadata = {
   alternates: { canonical: "/goals" },
 };
 
-export default function GoalsPage() {
+export default async function GoalsPage() {
+  const locale = await getLocale();
+  const goals = localizeGoals(locale);
+  const m = messages[locale];
   return (
     <PageFrame wide>
-      <p className="text-base font-bold text-accent">طريق الشغل</p>
-      <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">اختار الطريق، مش كل الكورسات</h1>
+      <p className="text-base font-bold text-accent">{m.paths.eyebrow}</p>
+      <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">{m.paths.title}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
-        ثلاث طرق: لسه بتختار، عايز تشتغل مطوّر، أو عايز دعم فني وشبكات. كل طريق فيه كورسات مترتبة.
+        {locale === "ar"
+          ? "ثلاث طرق: لسه بتختار، عايز تشتغل مطوّر، أو عايز دعم فني وشبكات. كل طريق فيه كورسات مترتبة."
+          : "Three paths: still choosing, aiming for developer work, or aiming for support and networks."}
       </p>
       <ul className="mt-10 grid gap-4 md:grid-cols-3">
         {goals.map((goal) => (
@@ -30,11 +37,11 @@ export default function GoalsPage() {
       </ul>
       <p className="mt-8 text-base">
         <Link href="/kids" className="font-bold text-accent">
-          كورسات الأطفال
+          {m.paths.kids}
         </Link>
         <span className="mx-3 text-muted">·</span>
         <Link href="/diplomas" className="font-bold text-accent">
-          الدبلومات
+          {m.nav.diplomas}
         </Link>
       </p>
     </PageFrame>

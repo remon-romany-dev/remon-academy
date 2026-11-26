@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { SITE_NAME } from "@/content/site";
+import type { Locale } from "@/i18n/locale";
 
 /** علامة المسار: درج طالع، يقرأ من ١٦ بكسل لحد الهيدر. */
 export function LogoMark({ size = 36 }: { size?: number }) {
@@ -18,11 +18,13 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   );
 }
 
-export function Logo() {
+export function Logo({ locale = "ar" }: { locale?: Locale }) {
+  const name = locale === "ar" ? "أكاديمية ريمون" : "Remon Academy";
+  const home = locale === "ar" ? "الصفحة الرئيسية" : "Home";
   return (
-    <Link href="/" className="flex min-h-12 items-center gap-3" aria-label={`${SITE_NAME} - الصفحة الرئيسية`}>
+    <Link href="/" className="flex min-h-12 items-center gap-3" aria-label={`${name} - ${home}`}>
       <LogoMark />
-      <span className="font-display text-xl leading-none font-black">{SITE_NAME}</span>
+      <span className="font-display text-xl leading-none font-black">{name}</span>
     </Link>
   );
 }

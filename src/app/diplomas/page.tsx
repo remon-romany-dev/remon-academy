@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/site/page-frame";
-import { diplomas, diplomaTotals } from "@/content/paths";
+import { diplomaTotals } from "@/content/paths";
 import { formatEgp, type Course } from "@/content/site";
 import { getCatalog } from "@/lib/catalog";
+import { getLocale } from "@/i18n/locale";
+import { localizeDiplomas } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   title: "الدبلومات",
@@ -20,11 +23,14 @@ function priced(catalog: Course[], slugs: readonly string[], save: number): { su
 }
 
 export default async function DiplomasPage() {
+  const locale = await getLocale();
+  const m = messages[locale];
+  const diplomas = localizeDiplomas(locale);
   const catalog = await getCatalog();
   return (
     <PageFrame wide>
-      <p className="text-base font-bold text-accent">الدبلومات</p>
-      <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">باقة كورسات، بخصم مكتوب</h1>
+      <p className="text-base font-bold text-accent">{m.bundles.eyebrow}</p>
+      <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">{m.bundles.title}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
         الدبلومة تجميع كورسات موجودة. كل كورس يتفتح لوحده بعد الدفع، والباقة تتحجز من صفحتها.
       </p>

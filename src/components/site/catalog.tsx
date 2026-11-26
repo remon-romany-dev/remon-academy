@@ -4,13 +4,19 @@ import { TrackVisual } from "@/components/visuals/track-visual";
 import { Reveal } from "@/components/ui/reveal";
 import { PAYMENT, whatsappLink } from "@/content/contact";
 import { getCatalog } from "@/lib/catalog";
-import { groupSentence } from "@/lib/meetings";
-import { formatEgp, trackById, tracks, type Track, type TrackId } from "@/content/site";
+import { groupSentence, requestNow } from "@/lib/meetings";
+import { formatEgp, trackById, tracks as catalogTracks, type Track, type TrackId } from "@/content/site";
+import { getLocale } from "@/i18n/locale";
+import { localizeCourse, localizeTracks } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
 const hueStyle = (hue: number, extra?: CSSProperties): CSSProperties =>
   ({ "--h": hue, ...extra }) as CSSProperties;
 
-function courseCountLabel(count: number): string {
+function courseCountLabel(count: number, locale: "ar" | "en"): string {
+  if (locale === "en") {
+    return count === 1 ? "1 course" : `${count} courses`;
+  }
   if (count === 1) {
     return "كورس واحد";
   }
@@ -72,7 +78,19 @@ const previewTrack: Partial<Record<TrackId, readonly string[]>> = {
   it: ["icdl", "pc-support", "network-fundamentals", "ccna", "cybersecurity-soc", "web-pentest", "embedded-systems", "iot"],
 };
 
-function TrackCard({ track, index, count }: { track: Track; index: number; count: number }) {
+function TrackCard({
+  track,
+  index,
+  count,
+  ask,
+  locale,
+}: {
+  track: Track;
+  index: number;
+  count: number;
+  ask: string;
+  locale: "ar" | "en";
+}) {
   const isWide = wide[track.id];
   return (
     <Reveal delay={index * 60} className={spans[track.id]}>
@@ -97,7 +115,7 @@ function TrackCard({ track, index, count }: { track: Track; index: number; count
             ))}
           </ul>
           <a href={`#f-${track.id}`} className="mt-6 inline-flex items-center gap-2 text-base font-bold after:absolute after:inset-0 after:content-[''] lg:mt-auto lg:pt-6">
-            {courseCountLabel(count)}
+            {courseCountLabel(count, locale)}
             <svg
               width="18"
               height="18"
@@ -115,7 +133,7 @@ function TrackCard({ track, index, count }: { track: Track; index: number; count
             rel="noopener noreferrer"
             className="relative z-10 mt-3 inline-flex min-h-11 w-fit items-center text-sm font-bold text-[var(--tc)]"
           >
-            اسأل عن المسار على واتساب
+            {ask}
           </a>
         </div>
         <TrackVisual
@@ -129,15 +147,9 @@ function TrackCard({ track, index, count }: { track: Track; index: number; count
   );
 }
 
-const pills = [{ id: "all", title: "الكل", hue: 145 }, ...tracks.map(({ id, title, hue }) => ({ id, title, hue }))];
-
-/**
- * الكتالوج بالكامل Server Component. الفلترة بـ CSS (:target + :has) من غير JS،
- * فالروابط تتفتح وتتفهرس والفلتر يشتغل حتى لو الجافاسكريبت وقع.
- */
 function previewFlags(courses: { slug: string; track: TrackId }[]): Map<string, { restAll: boolean; restTrack: boolean }> {
   const lead = new Set<string>();
-  for (const track of tracks) {
+  for (const track of catalogTracks) {
     const inTrack = courses.filter((course) => course.track === track.id);
     const preferred = (previewTrack[track.id] ?? []).filter((slug) => inTrack.some((course) => course.slug === slug));
     const rest = inTrack.map((course) => course.slug).filter((slug) => !preferred.includes(slug));
@@ -155,24 +167,26 @@ function previewFlags(courses: { slug: string; track: TrackId }[]): Map<string, 
 }
 
 export async function Catalog() {
-  const courses = await getCatalog();
+  const locale = await getLocale();
+  const m = messages[locale];
+  const now = await requestNow();
+  const courses = (await getCatalog()).map((course) => localizeCourse(course, locale));
+  const tracks = localizeTracks(locale);
+  const pills = [{ id: "all" as const, title: locale === "ar" ? "الكل" : "All", hue: 145 }, ...tracks.map(({ id, title, hue }) => ({ id, title, hue }))];
+  const ask = locale === "ar" ? "اسأل عن المسار على واتساب" : "Ask about this track on WhatsApp";
   const flags = previewFlags(courses);
   const hiddenOnOpen = courses.some((course) => flags.get(course.slug)?.restAll || flags.get(course.slug)?.restTrack);
   return (
     <>
       <section id="tracks" className="defer mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
         <Reveal className="mb-12 max-w-2xl">
-          <p className="mb-3 text-base font-bold text-accent">المسارات</p>
-          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">
-            سبع مسارات، وكل واحد بيوصلك لشغلانة
-          </h2>
-          <p className="mt-4 text-lg leading-8 text-muted">
-            اضغط على المسار اللي يشدّك وهنفرزلك الكورسات اللي تحته. وتحليل البيانات غير علم البيانات، فكل واحد ليه مسار لوحده.
-          </p>
+          <p className="mb-3 text-base font-bold text-accent">{m.catalog.tracksEyebrow}</p>
+          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.tracksTitle}</h2>
+          <p className="mt-4 text-lg leading-8 text-muted">{m.catalog.tracksBody}</p>
         </Reveal>
         <div className="grid gap-4 lg:grid-cols-6">
           {tracks.map((track, index) => (
-            <TrackCard key={track.id} track={track} index={index} count={courses.filter((course) => course.track === track.id).length} />
+            <TrackCard key={track.id} track={track} index={index} count={courses.filter((course) => course.track === track.id).length} ask={ask} locale={locale} />
           ))}
         </div>
       </section>
@@ -184,11 +198,11 @@ export async function Catalog() {
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
-              <p className="mb-3 text-base font-bold text-accent">الكورسات</p>
-              <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">أونلاين أو في القاعة</h2>
-              <p className="mt-3 text-base text-muted">ظاهر 8 من مسارات مختلفة. الباقي بزرار «اعرض الباقي»، ومفيش كورس اتشال.</p>
+              <p className="mb-3 text-base font-bold text-accent">{m.catalog.coursesEyebrow}</p>
+              <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.coursesTitle}</h2>
+              <p className="mt-3 text-base text-muted">{m.catalog.shown}</p>
             </div>
-            <p className="text-base text-muted">{courseCountLabel(courses.length)}</p>
+            <p className="text-base text-muted">{courseCountLabel(courses.length, locale)}</p>
           </Reveal>
 
           <nav
@@ -213,9 +227,9 @@ export async function Catalog() {
               <input id="show-rest" type="checkbox" className="show-rest-input" />
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {courses.map((course, index) => {
-                  const track = trackById(course.track);
+                  const track = tracks.find((item) => item.id === course.track) ?? trackById(course.track);
                   const flag = flags.get(course.slug);
-                  const nextGroup = groupSentence(course);
+                  const nextGroup = groupSentence({ ...course, now, locale });
                   return (
                     <article
                       key={course.slug}
@@ -249,27 +263,27 @@ export async function Catalog() {
                   </h3>
                   <p className="mt-3 line-clamp-3 text-base leading-7 text-muted">{course.summary}</p>
                   <p className="mt-4 text-sm text-muted">
-                    {course.hours} ساعة · {course.attendance}
+                    {course.hours} {m.catalog.hours} · {course.attendance}
                   </p>
                   {nextGroup ? <p className="mt-2 mb-6 text-sm leading-6 font-bold">{nextGroup}</p> : <span className="mb-6 block" />}
                   <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-5">
                     <div>
-                      <span className="block text-xs text-muted">السعر</span>
+                      <span className="block text-xs text-muted">{m.catalog.price}</span>
                       <span className="font-display text-3xl font-black">
-                        {formatEgp(course.priceEgp)} <span className="text-base font-bold text-muted">ج.م</span>
+                        {formatEgp(course.priceEgp)} <span className="text-base font-bold text-muted">{m.bundles.currency}</span>
                       </span>
                       {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
                         <span className="mt-1 block text-sm text-muted line-through">{formatEgp(course.listPriceEgp)}</span>
                       ) : null}
                       <span className="mt-1 block text-xs text-muted">
-                        إنستا باي {PAYMENT.instapayAddress} · فودافون كاش {PAYMENT.vodafoneCashNumber}
+                        {m.catalog.pay} {PAYMENT.instapayAddress} · {locale === "ar" ? "فودافون كاش" : "Vodafone Cash"} {PAYMENT.vodafoneCashNumber}
                       </span>
                     </div>
                     <span
                       className="flex size-11 items-center justify-center rounded-full bg-[var(--tc)] text-accent-ink"
                       aria-hidden
                     >
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className="rotate-180">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" className={locale === "ar" ? "rotate-180" : ""}>
                         <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </span>
@@ -279,7 +293,7 @@ export async function Catalog() {
                 })}
               </div>
               <label htmlFor="show-rest" className="show-rest mx-auto mt-8 flex min-h-12 w-fit cursor-pointer items-center rounded-full bg-accent px-6 text-base font-bold text-accent-ink">
-                <span className="show-rest-more">اعرض الباقي</span>
+                <span className="show-rest-more">{locale === "ar" ? "اعرض الباقي" : "Show the rest"}</span>
                 <span className="show-rest-less">عرض أقل</span>
               </label>
             </>

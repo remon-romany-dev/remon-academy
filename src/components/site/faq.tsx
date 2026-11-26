@@ -1,21 +1,21 @@
 import { Reveal } from "@/components/ui/reveal";
-import { faqs } from "@/content/site";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
-export function Faq() {
+export async function Faq() {
+  const m = messages[await getLocale()].faq;
   return (
     <section
       id="faq"
       className="defer mx-auto grid max-w-7xl gap-12 px-5 py-20 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-28"
     >
       <Reveal>
-        <p className="mb-3 text-base font-bold text-accent">الأسئلة الشائعة</p>
-        <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">اللي بيسألوه قبل ما يبدأوا</h2>
-        <p className="mt-4 text-lg leading-8 text-muted">
-          لو سؤالك مش هنا، هتلاقي إجابته في صفحة الكورس نفسه.
-        </p>
+        <p className="mb-3 text-base font-bold text-accent">{m.eyebrow}</p>
+        <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.title}</h2>
+        <p className="mt-4 text-lg leading-8 text-muted">{m.body}</p>
       </Reveal>
       <div className="space-y-3">
-        {faqs.map((item, index) => (
+        {m.items.map((item, index) => (
           <Reveal key={item.q} delay={index * 60}>
             <details className="group rounded-2xl border border-line bg-surface open:border-accent/60">
               <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 text-lg font-bold [&::-webkit-details-marker]:hidden">

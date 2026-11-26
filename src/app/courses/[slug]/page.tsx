@@ -13,10 +13,14 @@ import { JsonLd } from "@/components/site/json-ld";
 import { TrackVisual } from "@/components/visuals/track-visual";
 import { LessonPlayer } from "@/components/lesson/player";
 import { PAYMENT } from "@/content/contact";
+import { instructorFor } from "@/content/instructors";
 import { coursePlaces } from "@/content/paths";
-import { courses, formatEgp, SITE_NAME, SITE_URL, trackById } from "@/content/site";
+import { courses, formatEgp, SITE_URL, trackById } from "@/content/site";
 import { getCatalog, getCourse } from "@/lib/catalog";
-import { groupSentence } from "@/lib/meetings";
+import { groupSentence, requestNow } from "@/lib/meetings";
+import { getLocale } from "@/i18n/locale";
+import { localizeCourse, localizeTrack, personCopy } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
 export function generateStaticParams() {
   return courses.map((course) => ({ slug: course.slug }));
@@ -24,13 +28,15 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: PageProps<"/courses/[slug]">): Promise<Metadata> {
   const { slug } = await props.params;
-  const course = await getCourse(slug);
-  if (!course) {
+  const found = await getCourse(slug);
+  if (!found) {
     return {};
   }
-  const track = trackById(course.track);
-  const title = `كورس ${course.title} (${course.hours} ساعة)`;
-  const description = `${course.summary} كورس ${track.title} ${course.attendance}، وشهادة إتمام.`;
+  const locale = await getLocale();
+  const course = localizeCourse(found, locale);
+  const track = localizeTrack(trackById(course.track), locale);
+  const title = locale === "ar" ? `كورس ${course.title} (${course.hours} ساعة)` : `${course.title} (${course.hours} hours)`;
+  const description = `${course.summary} ${track.title}. ${course.attendance}.`;
   return {
     title,
     description,
@@ -38,10 +44,10 @@ export async function generateMetadata(props: PageProps<"/courses/[slug]">): Pro
     openGraph: {
       type: "website",
       url: `/courses/${course.slug}`,
-      title: `${title} | ${SITE_NAME}`,
+      title: `${title} | ${locale === "ar" ? "أكاديمية ريمون" : "Remon Academy"}`,
       description,
-      locale: "ar_EG",
-      siteName: SITE_NAME,
+      locale: locale === "ar" ? "ar_EG" : "en_US",
+      siteName: locale === "ar" ? "أكاديمية ريمون" : "Remon Academy",
     },
   };
 }
@@ -54,14 +60,19 @@ const arrow = (
 
 export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
   const { slug } = await props.params;
-  const course = await getCourse(slug);
-  if (!course) {
+  const locale = await getLocale();
+  const m = messages[locale];
+  const found = await getCourse(slug);
+  if (!found) {
     notFound();
   }
-  const catalog = await getCatalog();
-  const track = trackById(course.track);
+  const course = localizeCourse(found, locale);
+  const catalog = (await getCatalog()).map((item) => localizeCourse(item, locale));
+  const track = localizeTrack(trackById(course.track), locale);
   const hue = { "--h": track.hue } as CSSProperties;
-  const nextGroup = groupSentence(course);
+  const now = await requestNow();
+  const nextGroup = groupSentence({ ...course, now, locale });
+  const teacher = personCopy(instructorFor(course.slug, course.track), locale);
   const places = coursePlaces(course.slug);
   const related = [
     ...catalog.filter((item) => item.track === course.track && item.slug !== course.slug),
@@ -76,7 +87,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
         name: course.title,
         description: course.summary,
         url: `${SITE_URL}/courses/${course.slug}`,
-        inLanguage: "ar",
+        inLanguage: locale,
         timeRequired: `PT${course.hours}H`,
         educationalLevel: "Beginner",
         teaches: course.outcomes,
@@ -87,14 +98,14 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
           availability: "https://schema.org/InStock",
           url: `${SITE_URL}/courses/${course.slug}`,
         },
-        provider: { "@type": "EducationalOrganization", name: SITE_NAME, url: SITE_URL },
-        instructor: { "@type": "Person", name: "Remon Romany", url: "https://remonromany.com" },
+        provider: { "@type": "EducationalOrganization", name: locale === "ar" ? "أكاديمية ريمون" : "Remon Academy", url: SITE_URL },
+        instructor: { "@type": "Person", name: teacher.name },
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "الرئيسية", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: "الكورسات", item: `${SITE_URL}/#courses` },
+          { "@type": "ListItem", position: 1, name: locale === "ar" ? "الرئيسية" : "Home", item: SITE_URL },
+          { "@type": "ListItem", position: 2, name: m.nav.courses, item: `${SITE_URL}/#courses` },
           { "@type": "ListItem", position: 3, name: course.title, item: `${SITE_URL}/courses/${course.slug}` },
         ],
       },
@@ -170,19 +181,19 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     href={`/learn/${course.slug}?lesson=1`}
                     className="inline-flex min-h-14 items-center gap-3 rounded-full bg-accent px-8 text-lg font-bold text-accent-ink shadow-[0_12px_40px_-8px_oklch(0.88_0.23_140/0.55)]"
                   >
-                    شوف المنهج
+                    {m.course.seeSyllabus}
                     {arrow}
                   </Magnetic>
                   <Link
                     href={`/checkout/${course.slug}`}
                     className="inline-flex min-h-14 items-center rounded-full border border-line px-7 text-lg font-bold transition-colors hover:border-accent hover:text-accent"
                   >
-                    اشترك في الكورس
+                    {m.course.subscribe}
                   </Link>
                   <p>
-                    <span className="block text-xs text-muted">السعر</span>
+                    <span className="block text-xs text-muted">{m.course.price}</span>
                     <span className="font-display text-3xl font-black">
-                      {formatEgp(course.priceEgp)} <span className="text-base font-bold text-muted">ج.م</span>
+                      {formatEgp(course.priceEgp)} <span className="text-base font-bold text-muted">{m.bundles.currency}</span>
                     </span>
                   </p>
                 </div>
@@ -195,7 +206,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
         <div className="mx-auto grid max-w-7xl gap-12 px-5 pb-20 md:px-8 lg:grid-cols-[1.3fr_0.7fr] lg:pb-28">
           <div className="space-y-16">
             <Reveal as="section" className="">
-              <h2 className="font-display text-3xl font-black sm:text-4xl">هتطلع منه بإيه</h2>
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.outcomes}</h2>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
                 {course.outcomes.map((item) => (
                   <li key={item} className="flex gap-3 rounded-2xl border border-line bg-surface p-5 text-base leading-7">
@@ -211,7 +222,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             </Reveal>
 
             <Reveal as="section">
-              <h2 className="font-display text-3xl font-black sm:text-4xl">محتوى الكورس</h2>
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.syllabus}</h2>
               <ol className="mt-6 space-y-3">
                 {course.modules.map((item, index) => (
                   <li key={item} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 pe-6">
@@ -225,7 +236,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             </Reveal>
 
             <Reveal as="section" className="">
-              <h2 className="font-display text-3xl font-black sm:text-4xl">مناسب لمين</h2>
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.who}</h2>
               <p className="mt-4 text-lg leading-8 text-muted">{course.audience}</p>
             </Reveal>
           </div>
@@ -235,26 +246,27 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               id="first-lesson"
               className="scroll-mt-24 rounded-3xl border border-[var(--tc-line)] bg-surface p-7"
             >
-              <p className="text-base font-bold text-[var(--tc)]">المنهج مفتوح</p>
-              <h2 className="font-display mt-2 text-2xl leading-snug font-black">الحصة أونلاين أو في القاعة</h2>
+              <p className="text-base font-bold text-[var(--tc)]">{teacher.name}</p>
+              <h2 className="font-display mt-2 text-2xl leading-snug font-black">{teacher.role}</h2>
+              <p className="mt-2 text-sm leading-7 text-muted">{m.course.sessions}</p>
               {course.freeLessonEmbedUrl ? (
                 <div className="mt-5">
-                  <LessonPlayer title={course.title} embedUrl={course.freeLessonEmbedUrl} />
+                  <LessonPlayer title={course.title} embedUrl={course.freeLessonEmbedUrl} empty={m.player} />
                 </div>
               ) : (
                 <div className="mt-5">
-                  <LessonPlayer title={course.title} />
+                  <LessonPlayer title={course.title} empty={m.player} />
                   <a
                     href={`/learn/${course.slug}?lesson=1`}
                     className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-accent px-6 font-bold text-accent-ink"
                   >
-                    افتح المنهج
+                    {m.course.openSyllabus}
                   </a>
                   <form action="/api/book" method="post" className="mt-3">
                     <input type="hidden" name="kind" value="course" />
                     <input type="hidden" name="title" value={course.title} />
                     <button type="submit" className="inline-flex min-h-12 items-center rounded-full bg-[#25d366] px-6 font-bold text-white">
-                      احجز على واتساب
+                      {m.course.book}
                     </button>
                   </form>
                 </div>
@@ -263,7 +275,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 href={`/checkout/${course.slug}`}
                 className="mt-4 flex min-h-14 items-center justify-center rounded-full bg-accent text-lg font-bold text-accent-ink"
               >
-                اشترك في الكورس
+                {m.course.subscribe}
               </Link>
               <dl className="mt-6 space-y-3 text-base">
                 <div className="flex justify-between gap-4 border-b border-line pb-3">
@@ -275,9 +287,9 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                   <dd className="font-bold">{course.attendance}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt className="text-muted">السعر</dt>
+                  <dt className="text-muted">{m.course.price}</dt>
                   <dd className="text-end font-bold">
-                    {formatEgp(course.priceEgp)} ج.م
+                    {formatEgp(course.priceEgp)} {m.bundles.currency}
                     {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
                       <span className="mt-1 block text-sm font-medium text-muted">
                         القائمة المرجعية {formatEgp(course.listPriceEgp)} — أقل بـ{" "}
@@ -296,7 +308,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
 
         <section className="border-t border-line bg-surface/40 py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-5 md:px-8">
-            <h2 className="font-display text-3xl font-black sm:text-4xl">كورسات تانية ممكن تعجبك</h2>
+            <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.related}</h2>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
               {related.map((item) => {
                 const itemTrack = trackById(item.track);
@@ -315,7 +327,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                       </Link>
                     </h3>
                     <p className="mt-3 text-sm text-muted">
-                      {item.hours} ساعة · {formatEgp(item.priceEgp)} ج.م
+                      {item.hours} {m.catalog.hours} · {formatEgp(item.priceEgp)} {m.bundles.currency}
                     </p>
                   </article>
                 );

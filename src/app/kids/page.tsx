@@ -4,12 +4,21 @@ import { PageFrame } from "@/components/site/page-frame";
 import { PathCourse } from "@/components/site/path-course";
 import { kidsSlugs } from "@/content/paths";
 import { getCatalog } from "@/lib/catalog";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
-const notes: Record<(typeof kidsSlugs)[number], string> = {
-  "programming-kids": "منطق وألعاب بسيطة. مش دبلومة برمجة.",
-  "graphics-kids": "ألوان ورسم رقمي. مش دبلومة جرافيك.",
-  "ai-for-kids": "مشاريع صورة وقصة، مع قواعد إيه اللي ما يتبعتش.",
-};
+const notes = {
+  ar: {
+    "programming-kids": "منطق وألعاب بسيطة. مش دبلومة برمجة.",
+    "graphics-kids": "ألوان ورسم رقمي. مش دبلومة جرافيك.",
+    "ai-for-kids": "مشاريع صورة وقصة، مع قواعد إيه اللي ما يتبعتش.",
+  },
+  en: {
+    "programming-kids": "Logic and simple games. This is not the programming diploma.",
+    "graphics-kids": "Color and digital drawing. This is not the graphic design diploma.",
+    "ai-for-kids": "Picture and story projects, with rules about what should not be shared.",
+  },
+} as const;
 
 export const metadata: Metadata = {
   title: "كورسات الأطفال",
@@ -18,10 +27,12 @@ export const metadata: Metadata = {
 };
 
 export default async function KidsPage() {
+  const locale = await getLocale();
+  const m = messages[locale];
   const catalog = await getCatalog();
   const courses = kidsSlugs.flatMap((slug) => {
     const course = catalog.find((item) => item.slug === slug);
-    return course ? [{ course, note: notes[slug] }] : [];
+    return course ? [{ course, note: notes[locale][slug] }] : [];
   });
   if (courses.length !== kidsSlugs.length) {
     notFound();
@@ -29,10 +40,12 @@ export default async function KidsPage() {
 
   return (
     <PageFrame wide>
-      <p className="text-base font-bold text-accent">أطفال</p>
-      <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">كورسات الأطفال</h1>
+      <p className="text-base font-bold text-accent">{m.nav.kids}</p>
+      <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">{m.paths.kids}</h1>
       <p className="mt-4 max-w-2xl text-lg leading-8 text-muted">
-        تلات كورسات قصيرة للأطفال، مع ولي الأمر في الحصة. دي مش طريق شغل ومش دبلومة كبار.
+        {locale === "ar"
+          ? "تلات كورسات قصيرة للأطفال، مع ولي الأمر في الحصة. هنا طارق بتدرّسها. دي مش طريق شغل ومش دبلومة كبار."
+          : "Three short courses for children, with a parent in the class. Hana Tarek teaches them. This is not a job path and not an adult diploma."}
       </p>
       <ul className="mt-10 space-y-4">
         {courses.map((item) => (

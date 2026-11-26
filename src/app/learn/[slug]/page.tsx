@@ -8,6 +8,9 @@ import { LessonPlayer } from "@/components/lesson/player";
 import { PageFrame } from "@/components/site/page-frame";
 import { bunnyEmbedUrl, getCourse, getCourseRecord } from "@/lib/catalog";
 import { canJoinMeeting, formatCairo } from "@/lib/meetings";
+import { getLocale } from "@/i18n/locale";
+import { lessonTitle } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
 
@@ -34,6 +37,8 @@ export default async function LearnPage({
   searchParams: Promise<{ lesson?: string }>;
 }) {
   await connection();
+  const locale = await getLocale();
+  const copy = messages[locale];
   const { slug } = await params;
   const search = await searchParams;
   const requested = Number(typeof search.lesson === "string" ? search.lesson : "1");
@@ -127,7 +132,7 @@ export default async function LearnPage({
                   }`}
                 >
                   <span>
-                    {lesson.position}. {lesson.title}
+                    {lesson.position}. {lessonTitle(slug, lesson.position, lesson.title, locale)}
                   </span>
                   <span>
                     {lessonLocked ? "بعد الاشتراك" : finishedIds.has(lesson.id) ? "خلّصها" : "مفتوح"}
@@ -151,7 +156,7 @@ export default async function LearnPage({
                 <div className="mb-4 rounded-3xl border border-line bg-surface p-5">
                   <p className="font-bold">{nextMeeting.title}</p>
                   <p className="mt-1 text-sm text-muted">
-                    {formatCairo(nextMeeting.startsAt)}
+                    {formatCairo(nextMeeting.startsAt, locale)}
                     {nextMeeting.place ? ` · ${nextMeeting.place}` : ""}
                   </p>
                   {nextMeeting.meetUrl && canJoinMeeting(nextMeeting.startsAt) ? (
@@ -161,7 +166,7 @@ export default async function LearnPage({
                   ) : null}
                 </div>
               ) : null}
-              <LessonPlayer title={current.title} embedUrl={bunnyEmbedUrl(current.bunnyVideoId)} />
+              <LessonPlayer title={lessonTitle(slug, current.position, current.title, locale)} embedUrl={bunnyEmbedUrl(current.bunnyVideoId)} empty={copy.player} />
               {session?.user && !current.id.startsWith(`${slug}-`) ? (
                 <form action={completeLesson} className="mt-5">
                   <input type="hidden" name="lessonId" value={current.id} />

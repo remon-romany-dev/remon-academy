@@ -11,7 +11,9 @@ import { auth } from "@/auth";
 import { CONTACT, PAYMENT, whatsappLink } from "@/content/contact";
 import { courses, formatEgp, trackById } from "@/content/site";
 import { getCourse } from "@/lib/catalog";
-import { courseAllowsHall, groupSentence } from "@/lib/meetings";
+import { courseAllowsHall, groupSentence, requestNow } from "@/lib/meetings";
+import { getLocale } from "@/i18n/locale";
+import { localizeCourse } from "@/i18n/localize";
 
 export const instant = false;
 
@@ -33,17 +35,19 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
   await connection();
   const { slug } = await props.params;
   const search = await props.searchParams;
-  const course = await getCourse(slug);
-  if (!course) {
+  const found = await getCourse(slug);
+  if (!found) {
     notFound();
   }
+  const locale = await getLocale();
+  const allowsHall = courseAllowsHall(found.attendance);
+  const course = localizeCourse(found, locale);
   const session = await auth();
   const track = trackById(course.track);
   const price = formatEgp(course.priceEgp);
   const receiptMessage = `أهلاً، حوّلت ${price} جنيه للاشتراك في كورس ${course.title}. دي صورة الإيصال، واسمي: `;
-  const allowsHall = courseAllowsHall(course.attendance);
   const payNote = search.pay === "method" ? "اختار إنستا باي أو فودافون كاش." : null;
-  const nextGroup = groupSentence(course);
+  const nextGroup = groupSentence({ ...course, now: await requestNow(), locale });
 
   return (
     <>

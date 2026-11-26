@@ -6,7 +6,8 @@ import { createMeeting, deleteMeeting, saveAttendance, updateMeeting } from "@/a
 import { buttonClass, fieldClass, ghostButtonClass } from "@/components/account/styles";
 import { PageFrame } from "@/components/site/page-frame";
 import { requireAdmin } from "@/lib/guards";
-import { cairoInputValue, formatCairo, groupSentence, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
+import { cairoInputValue, formatCairo, groupSentence, meetingKindLabel, requestNow, studyModeLabel } from "@/lib/meetings";
+import type { TrackId } from "@/content/site";
 import { getPrisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -99,11 +100,13 @@ export default async function EditCoursePage({
         </div>
         <p className="text-sm leading-6 text-muted">
           {groupSentence({
+            track: course.track as TrackId,
             groupStartsAt: course.groupStartsAt?.toISOString(),
             attendance: course.attendance,
             seats: course.seats ?? undefined,
             seatsTaken: course._count.enrollments,
-          }) ?? "حط ميعاد المجموعة وعدد المقاعد عشان يظهروا على صفحة الكورس."}
+            now: await requestNow(),
+          }) ?? "المواعيد الجاية بتتحسب لوحدها، واللي يعدّي بيختفي."}
         </p>
         <label className="flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" name="published" defaultChecked={course.published} />

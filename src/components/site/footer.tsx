@@ -1,23 +1,26 @@
 import Link from "next/link";
 import { Logo } from "@/components/site/logo";
-import { tracks } from "@/content/site";
 import { getCatalog } from "@/lib/catalog";
+import { getLocale } from "@/i18n/locale";
+import { localizeCourse, localizeTracks } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
 const linkClass = "flex min-h-11 items-center text-base text-muted hover:text-accent";
 
 export async function SiteFooter() {
-  const courses = await getCatalog();
+  const locale = await getLocale();
+  const m = messages[locale].footer;
+  const courses = (await getCatalog()).map((course) => localizeCourse(course, locale));
+  const tracks = localizeTracks(locale);
   return (
     <footer className="defer border-t border-line bg-surface/50">
       <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 md:px-8 lg:grid-cols-[1fr_0.7fr_1.6fr_0.7fr]">
         <div>
-          <Logo />
-          <p className="mt-4 max-w-xs text-base leading-7 text-muted">
-            كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وبيانات، أونلاين على Google Meet أو في القاعة.
-          </p>
+          <Logo locale={locale} />
+          <p className="mt-4 max-w-xs text-base leading-7 text-muted">{m.blurb}</p>
         </div>
-        <nav aria-label="المسارات">
-          <h2 className="font-display mb-4 text-lg font-black">المسارات</h2>
+        <nav aria-label={m.tracks}>
+          <h2 className="font-display mb-4 text-lg font-black">{m.tracks}</h2>
           <ul className="space-y-1">
             {tracks.map((track) => (
               <li key={track.id}>
@@ -28,8 +31,8 @@ export async function SiteFooter() {
             ))}
           </ul>
         </nav>
-        <nav aria-label="الكورسات">
-          <h2 className="font-display mb-4 text-lg font-black">كل الكورسات</h2>
+        <nav aria-label={m.allCourses}>
+          <h2 className="font-display mb-4 text-lg font-black">{m.allCourses}</h2>
           <div className="grid gap-4 sm:grid-cols-2">
             {tracks.map((track) => {
               const items = courses.filter((course) => course.track === track.id);
@@ -50,47 +53,47 @@ export async function SiteFooter() {
             })}
           </div>
         </nav>
-        <nav aria-label="روابط مهمة">
-          <h2 className="font-display mb-4 text-lg font-black">روابط</h2>
+        <nav aria-label={m.links}>
+          <h2 className="font-display mb-4 text-lg font-black">{m.links}</h2>
           <ul className="space-y-1">
             <li>
               <Link href="/goals" className={linkClass}>
-                طريق الشغل
+                {m.goals}
               </Link>
             </li>
             <li>
               <Link href="/diplomas" className={linkClass}>
-                الدبلومات
+                {m.diplomas}
               </Link>
             </li>
             <li>
               <Link href="/kids" className={linkClass}>
-                أطفال
+                {m.kids}
               </Link>
             </li>
             <li>
               <Link href="/verify" className={linkClass}>
-                تحقق من شهادة
+                {m.verify}
               </Link>
             </li>
             <li>
               <Link href="/#how" className={linkClass}>
-                إزاي بتشتغل
+                {m.how}
               </Link>
             </li>
             <li>
               <Link href="/#instructor" className={linkClass}>
-                المدرّب
+                {m.team}
               </Link>
             </li>
             <li>
               <Link href="/#faq" className={linkClass}>
-                الأسئلة الشائعة
+                {m.faq}
               </Link>
             </li>
             <li>
               <a href="https://remonromany.com" rel="noopener" className={linkClass}>
-                موقع ريمون رومانى
+                {m.portfolio}
               </a>
             </li>
           </ul>
@@ -100,10 +103,10 @@ export async function SiteFooter() {
         <p>© 2026 أكاديمية ريمون · Remon Romany</p>
         <nav aria-label="روابط قانونية" className="flex flex-wrap">
           {[
-            { href: "/about", label: "من نحن" },
-            { href: "/terms", label: "شروط الاستخدام" },
-            { href: "/privacy", label: "الخصوصية" },
-            { href: "/refund", label: "الاسترجاع" },
+            { href: "/about", label: m.about },
+            { href: "/terms", label: m.terms },
+            { href: "/privacy", label: m.privacy },
+            { href: "/refund", label: m.refund },
           ].map((link) => (
             <Link key={link.href} href={link.href} className="flex min-h-11 items-center px-3 hover:text-accent">
               {link.label}

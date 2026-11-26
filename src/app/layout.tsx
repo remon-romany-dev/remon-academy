@@ -4,8 +4,11 @@ import Script from "next/script";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { VisitPing } from "@/components/analytics/visit-ping";
 import { MotionProvider } from "@/components/ui/motion-provider";
-import { SITE_NAME, SITE_URL } from "@/content/site";
+import { SITE_URL } from "@/content/site";
+import { getLocale } from "@/i18n/locale";
 import "./globals.css";
+
+export const instant = false;
 
 const plex = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
@@ -28,44 +31,51 @@ const mono = JetBrains_Mono({
   display: "swap",
 });
 
-const DEFAULT_TITLE = `${SITE_NAME} | كورسات برمجة وتصميم وتسويق وذكاء اصطناعي أونلاين وحضوري`;
-const DEFAULT_DESCRIPTION =
-  "كورسات برمجة وتصميم UI/UX وتسويق رقمي وذكاء اصطناعي وIT وشبكات وتحليل بيانات، أونلاين على Google Meet أو في القاعة. شهادة إتمام مع المدرّب ريمون رومانى.";
-
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const siteName = locale === "ar" ? "أكاديمية ريمون" : "Remon Academy";
+  const title =
+    locale === "ar"
+      ? `${siteName} | كورسات برمجة وتصميم وتسويق وذكاء اصطناعي أونلاين وحضوري`
+      : `${siteName} | Programming, design, marketing, and AI courses online or in the hall`;
+  const description =
+    locale === "ar"
+      ? "كورسات برمجة وتصميم UI/UX وتسويق رقمي وذكاء اصطناعي وIT وشبكات وتحليل بيانات، أونلاين على Google Meet أو في القاعة."
+      : "Programming, UI/UX, digital marketing, AI, IT, networks, and data courses, online on Google Meet or in the hall.";
+  return {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: DEFAULT_TITLE,
-    template: `%s | ${SITE_NAME}`,
+    default: title,
+    template: `%s | ${siteName}`,
   },
-  description: DEFAULT_DESCRIPTION,
-  applicationName: SITE_NAME,
+  description,
+  applicationName: siteName,
   authors: [{ name: "Remon Romany", url: "https://remonromany.com" }],
   creator: "Remon Romany",
   keywords: [
     "كورسات برمجة",
+    "programming courses Egypt",
     "كورس UI/UX",
     "كورس تسويق رقمي",
     "كورس ذكاء اصطناعي",
-    "كورس تحليل بيانات",
-    "كورس Flutter",
-    "كورس React",
-    "كورسات أونلاين",
+    "data analysis course",
+    "data science course",
+    "Remon Academy",
     "أكاديمية ريمون",
   ],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    locale: "ar_EG",
+    locale: locale === "ar" ? "ar_EG" : "en_US",
     url: "/",
-    siteName: SITE_NAME,
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    siteName,
+    title,
+    description,
   },
   twitter: {
     card: "summary_large_image",
-    title: DEFAULT_TITLE,
-    description: DEFAULT_DESCRIPTION,
+    title,
+    description,
   },
   robots: {
     index: true,
@@ -74,7 +84,8 @@ export const metadata: Metadata = {
   },
   category: "education",
   verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
-};
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -82,11 +93,12 @@ export const viewport: Viewport = {
   themeColor: "#0b1511",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
   return (
     <html
-      lang="ar"
-      dir="rtl"
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
       className={`${plex.variable} ${cairo.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">

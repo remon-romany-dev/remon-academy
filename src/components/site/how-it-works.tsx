@@ -1,14 +1,15 @@
 import { Reveal } from "@/components/ui/reveal";
-import { steps } from "@/content/site";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
-export function HowItWorks() {
+export async function HowItWorks() {
+  const copy = messages[await getLocale()];
+  const steps = copy.steps;
   return (
     <section id="how" className="defer mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
       <Reveal className="mb-14 max-w-2xl">
-        <p className="mb-3 text-base font-bold text-accent">إزاي بتشتغل</p>
-        <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">
-          من المنهج لحد الشهادة في 4 خطوات
-        </h2>
+        <p className="mb-3 text-base font-bold text-accent">{copy.how.eyebrow}</p>
+        <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{copy.how.title}</h2>
       </Reveal>
       <div className="relative">
         <div

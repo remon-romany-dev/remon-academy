@@ -197,7 +197,7 @@ export default async function AccountPage({
                 {open ? (
                   <ul className="mt-5 space-y-3">
                     {meetings
-                      .filter((meeting) => meeting.courseId === enrollment.course.id && meeting.kind === enrollment.mode)
+                      .filter((meeting) => meeting.courseId === enrollment.course.id && meeting.kind === enrollment.mode && canJoinMeeting(meeting.startsAt))
                       .map((meeting) => {
                         const mark = meeting.attendance[0];
                         const past = meeting.startsAt.getTime() < Date.now();

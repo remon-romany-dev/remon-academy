@@ -16,26 +16,31 @@ import { Stats } from "@/components/site/stats";
 import { CursorGlow } from "@/components/ui/cursor-glow";
 import { Spotlight } from "@/components/ui/spotlight";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
-import { faqs, SITE_NAME, SITE_URL, type Course } from "@/content/site";
+import { SITE_URL, type Course } from "@/content/site";
 import { getCatalog } from "@/lib/catalog";
+import { getLocale } from "@/i18n/locale";
+import { messages } from "@/i18n/messages";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-function organizationLd(list: Course[]) {
+function organizationLd(list: Course[], locale: "ar" | "en") {
+  const siteName = locale === "ar" ? "أكاديمية ريمون" : "Remon Academy";
   return {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "EducationalOrganization",
       "@id": `${SITE_URL}/#organization`,
-      name: SITE_NAME,
-      alternateName: "Remon Academy",
+      name: siteName,
+      alternateName: locale === "ar" ? "Remon Academy" : "أكاديمية ريمون",
       url: SITE_URL,
       logo: `${SITE_URL}/icon.svg`,
       description:
-        "كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وتحليل بيانات، أونلاين وحضوري، مع المدرّب ريمون رومانى.",
+        locale === "ar"
+          ? "كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وتحليل بيانات، أونلاين أو في القاعة. كل مسار ليه مدرّبه."
+          : "Programming, design, marketing, AI, and data courses, online or in the hall. Each track has its own instructor.",
       founder: {
         "@type": "Person",
         name: "Remon Romany",
@@ -51,22 +56,22 @@ function organizationLd(list: Course[]) {
         contactType: "customer support",
         telephone: "+201270146047",
         email: CONTACT.email,
-        availableLanguage: ["ar"],
+        availableLanguage: ["ar", "en"],
       },
       areaServed: "EG",
-      availableLanguage: "ar",
+      availableLanguage: ["ar", "en"],
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
-      name: SITE_NAME,
-      inLanguage: "ar",
+      name: siteName,
+      inLanguage: locale,
       publisher: { "@id": `${SITE_URL}/#organization` },
     },
     {
       "@type": "ItemList",
-      name: "كورسات أكاديمية ريمون",
+      name: locale === "ar" ? "كورسات أكاديمية ريمون" : "Remon Academy courses",
       itemListElement: list.map((course, index) => ({
         "@type": "ListItem",
         position: index + 1,
@@ -78,21 +83,21 @@ function organizationLd(list: Course[]) {
   };
 }
 
-const faqLd = {
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  mainEntity: faqs.map((item) => ({
-    "@type": "Question",
-    name: item.q,
-    acceptedAnswer: { "@type": "Answer", text: item.a },
-  })),
-};
-
 export default async function HomePage() {
+  const locale = await getLocale();
   const catalog = await getCatalog();
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: messages[locale].faq.items.map((item) => ({
+      "@type": "Question",
+      name: item.q,
+      acceptedAnswer: { "@type": "Answer", text: item.a },
+    })),
+  };
   return (
     <>
-      <JsonLd data={organizationLd(catalog)} />
+      <JsonLd data={organizationLd(catalog, locale)} />
       <JsonLd data={faqLd} />
       <ScrollProgress />
       <CursorGlow />

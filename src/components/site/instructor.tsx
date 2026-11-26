@@ -1,85 +1,51 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { Reveal } from "@/components/ui/reveal";
+import { instructors } from "@/content/instructors";
 import { proofs } from "@/content/site";
+import { getLocale } from "@/i18n/locale";
+import { personCopy } from "@/i18n/localize";
+import { messages } from "@/i18n/messages";
 
-const points = [
-  "كل كورس مبني على اللي بنفّذه فعلًا مع العملاء، مش على كتاب.",
-  "مشروع حقيقي في آخر كل كورس يتحط في البورتفوليو بتاعك.",
-  "بتسأل وتاخد رد من مدرّبك مباشرة، مش من بوت.",
-];
-
-export function Instructor() {
+export async function Instructor() {
+  const locale = await getLocale();
+  const m = messages[locale];
   const loop = [...proofs, ...proofs];
   return (
     <section id="instructor" className="defer overflow-hidden border-t border-line bg-surface/40 py-20 lg:py-28">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-        <Reveal className="relative mx-auto w-full max-w-md">
-          <div className="relative overflow-hidden rounded-[2.2rem] p-[3px]">
-            <div
-              aria-hidden
-              className="v-spin absolute -inset-[60%] bg-[conic-gradient(from_0deg,var(--accent),transparent_30%,oklch(0.7_0.2_190),transparent_70%,var(--accent))]"
-            />
-            <Image
-              src="/img/remon.webp"
-              alt="ريمون رومانى، مطوّر ومصمم ويب ومدرّب أكاديمية ريمون"
-              width={720}
-              height={720}
-              sizes="(min-width: 1024px) 420px, 90vw"
-              className="relative aspect-square w-full rounded-[2.1rem] object-cover"
-            />
-          </div>
-          <div className="float-slow absolute -bottom-5 end-4 rounded-2xl border border-line bg-surface-2 px-5 py-3 shadow-2xl">
-            <span className="font-display block text-3xl leading-none font-black text-accent" dir="ltr">
-              7+
-            </span>
-            <span className="text-sm text-muted">سنين خبرة</span>
-          </div>
-          <div className="float-slower absolute -top-4 start-4 rounded-2xl border border-line bg-surface-2 px-5 py-3 shadow-2xl">
-            <span className="font-display block text-3xl leading-none font-black text-accent" dir="ltr">
-              30+
-            </span>
-            <span className="text-sm text-muted">مشروع</span>
-          </div>
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        <Reveal className="mb-12 max-w-3xl">
+          <p className="mb-3 text-base font-bold text-accent">{m.team.eyebrow}</p>
+          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.team.title}</h2>
+          <p className="mt-5 text-lg leading-8 text-muted">{m.team.body}</p>
         </Reveal>
-
-        <Reveal delay={120}>
-          <p className="mb-3 text-base font-bold text-accent">المدرّب</p>
-          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">
-            هتتعلم من حد بيشتغل بالمهنة كل يوم
-          </h2>
-          <p className="mt-5 text-lg leading-8 text-muted">
-            أنا ريمون رومانى، مؤسس الأكاديمية، مطوّر ومصمم ويب. شغلي مع الماركات والمتاجر مش كود بس: واجهة، موقع، وظهور للبراند. مسارات البرمجة والتصميم والتسويق والذكاء الاصطناعي التطبيقي ماشية على نفس الأسلوب. مسارات IT والشبكات والأمن برامج الأكاديمية بنفس منهج السوق.
-          </p>
-          <ul className="mt-7 space-y-4">
-            {points.map((point) => (
-              <li key={point} className="flex gap-3 text-base leading-7">
-                <span
-                  className="mt-1 flex size-6 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink"
-                  aria-hidden
-                >
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
-                    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                {point}
-              </li>
-            ))}
-          </ul>
-          <a
-            href="https://remonromany.com"
-            target="_blank"
-            rel="noopener"
-            className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-6 font-bold transition-colors hover:border-accent hover:text-accent"
-          >
-            شوف شغلي على remonromany.com
-          </a>
-        </Reveal>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {instructors.map((person, index) => {
+            const copy = personCopy(person, locale);
+            return (
+              <Reveal as="li" key={person.id} delay={index * 40} className="overflow-hidden rounded-3xl border border-line bg-surface">
+                <Image
+                  src={person.photo}
+                  alt={copy.name}
+                  width={720}
+                  height={720}
+                  sizes="(min-width: 1024px) 240px, 50vw"
+                  className="aspect-square w-full object-cover"
+                />
+                <div className="p-5">
+                  <h3 className="font-display text-2xl font-black">{copy.name}</h3>
+                  <p className="mt-1 text-sm font-bold text-accent">{copy.role}</p>
+                  <p className="mt-3 text-sm leading-7 text-muted">{copy.bio}</p>
+                </div>
+              </Reveal>
+            );
+          })}
+        </ul>
       </div>
 
       <div className="mt-20">
-        <p className="mb-6 px-5 text-center text-base text-muted">من الشغل اللي بتتعلم منه</p>
-        <div className="relative overflow-hidden" dir="rtl">
+        <p className="mb-6 px-5 text-center text-base text-muted">{m.team.proof}</p>
+        <div className="relative overflow-hidden" dir={locale === "ar" ? "rtl" : "ltr"}>
           <div className="marquee gap-4 ps-4" style={{ "--dur": "55s" } as CSSProperties}>
             {loop.map((proof, index) => (
               <figure
@@ -89,7 +55,7 @@ export function Instructor() {
               >
                 <Image
                   src={`/work/${proof.file}.webp`}
-                  alt={index < proofs.length ? `مشروع ${proof.name} من أعمال ريمون رومانى` : ""}
+                  alt={index < proofs.length ? proof.name : ""}
                   width={960}
                   height={472}
                   sizes="320px"
