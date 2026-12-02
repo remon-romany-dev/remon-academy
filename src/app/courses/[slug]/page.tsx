@@ -286,7 +286,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                   <form action="/api/book" method="post" className="mt-3">
                     <input type="hidden" name="kind" value="course" />
                     <input type="hidden" name="title" value={course.title} />
-                    <button type="submit" className="inline-flex min-h-12 items-center rounded-full bg-[#25d366] px-6 font-bold text-white">
+                    <button type="submit" className="flex min-h-12 w-full items-center justify-center rounded-full bg-[#25d366] px-6 font-bold text-white">
                       {m.course.book}
                     </button>
                   </form>
@@ -307,27 +307,30 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                   <dt className="text-muted">{m.course.method}</dt>
                   <dd className="font-bold">{course.attendance}</dd>
                 </div>
-                <div className="flex justify-between gap-4">
+                <div className="flex justify-between gap-4 border-b border-line pb-3">
                   <dt className="text-muted">{m.course.price}</dt>
-                  <dd className="text-end font-bold">
+                  <dd className="font-bold">
                     {formatEgp(course.priceEgp)} {m.bundles.currency}
-                    {payments.parts === 2 ? (
-                      <span className="mt-1 block text-sm font-medium text-muted">
-                        {m.course.installment.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}
-                      </span>
-                    ) : null}
-                    {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
-                      <span className="mt-1 block text-sm font-medium text-muted">
-                        {m.course.listPrice} {formatEgp(course.listPriceEgp)} — {m.course.lessBy}{" "}
-                        {formatEgp(course.listPriceEgp - course.priceEgp)}
-                      </span>
-                    ) : null}
-                    <span className="mt-1 block text-sm font-medium text-muted">
-                      {m.catalog.pay} {PAYMENT.instapayAddress} · {m.course.vodafone} {PAYMENT.vodafoneCashNumber}
-                    </span>
                   </dd>
                 </div>
               </dl>
+              <div className="mt-4 space-y-2 text-sm leading-7 text-muted">
+                {payments.parts === 2 ? (
+                  <p>{m.course.installment.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}</p>
+                ) : null}
+                {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
+                  <p>
+                    {m.course.listPrice} {formatEgp(course.listPriceEgp)} — {m.course.lessBy}{" "}
+                    {formatEgp(course.listPriceEgp - course.priceEgp)}
+                  </p>
+                ) : null}
+                <p>
+                  {m.catalog.pay} <span dir="ltr">{PAYMENT.instapayAddress}</span>
+                </p>
+                <p>
+                  {m.course.vodafone} <span dir="ltr">{PAYMENT.vodafoneCashNumber}</span>
+                </p>
+              </div>
             </div>
             {courseOffersCareer(course.slug) ? (
               <div className="mt-4 rounded-3xl border border-line bg-surface p-7">
