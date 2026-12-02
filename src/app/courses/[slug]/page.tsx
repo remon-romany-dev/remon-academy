@@ -210,10 +210,13 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     <span className="block text-xs text-muted">{m.course.price}</span>
                     <span className="font-display text-3xl font-black">
                       {formatEgp(course.priceEgp)} <span className="text-base font-bold text-muted">{m.bundles.currency}</span>
+                      {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
+                        <span className="ms-2 text-base font-medium text-muted line-through">{formatEgp(course.listPriceEgp)}</span>
+                      ) : null}
                     </span>
                     {payments.parts === 2 ? (
                       <span className="mt-1 block max-w-xs text-sm leading-6 text-muted">
-                        {m.course.installment.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}
+                        {m.course.installmentShort.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}
                       </span>
                     ) : null}
                   </p>
@@ -309,20 +312,17 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 </div>
                 <div className="flex justify-between gap-4 border-b border-line pb-3">
                   <dt className="text-muted">{m.course.price}</dt>
-                  <dd className="font-bold">
-                    {formatEgp(course.priceEgp)} {m.bundles.currency}
+                  <dd className="text-end font-bold">
+                    <span className="block">{formatEgp(course.priceEgp)} {m.bundles.currency}</span>
+                    {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
+                      <span className="block text-sm font-medium text-muted line-through">{formatEgp(course.listPriceEgp)}</span>
+                    ) : null}
                   </dd>
                 </div>
               </dl>
               <div className="mt-4 space-y-2 text-sm leading-7 text-muted">
                 {payments.parts === 2 ? (
-                  <p>{m.course.installment.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}</p>
-                ) : null}
-                {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
-                  <p>
-                    {m.course.listPrice} {formatEgp(course.listPriceEgp)} — {m.course.lessBy}{" "}
-                    {formatEgp(course.listPriceEgp - course.priceEgp)}
-                  </p>
+                  <p>{m.course.installmentShort.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}</p>
                 ) : null}
                 <p>
                   {m.catalog.pay} <span dir="ltr">{PAYMENT.instapayAddress}</span>
@@ -335,7 +335,11 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
             {courseOffersCareer(course.slug) ? (
               <div className="mt-4 rounded-3xl border border-line bg-surface p-7">
                 <h2 className="font-display text-2xl font-black">{m.career.cardTitle}</h2>
-                <p className="mt-3 text-sm leading-7 text-muted">{m.career.cardBody}</p>
+                <ul className="mt-3 space-y-2 text-sm leading-7 text-muted">
+                  {m.career.cardLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
                 <Link href="/career" className="mt-4 inline-flex font-bold text-accent">
                   {m.career.cardLink}
                 </Link>

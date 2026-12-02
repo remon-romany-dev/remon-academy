@@ -27,7 +27,7 @@ export type Messages = {
   footer: { blurb: string; tracks: string; allCourses: string; links: string; goals: string; diplomas: string; kids: string; verify: string; how: string; team: string; faq: string; portfolio: string; about: string; terms: string; privacy: string; refund: string; after: string };
   career: {
     cardTitle: string;
-    cardBody: string;
+    cardLines: [string, string, string];
     cardLink: string;
     eyebrow: string;
     title: string;
@@ -61,10 +61,9 @@ export type Messages = {
     certificate: string;
     duration: string;
     method: string;
-    listPrice: string;
-    lessBy: string;
     vodafone: string;
     installment: string;
+    installmentShort: string;
   };
   checkout: {
     back: string;
@@ -232,7 +231,11 @@ const ar: Messages = {
   },
   career: {
     cardTitle: "بعد الكورس",
-    cardBody: "لحد 5 في كل كورس للكبار، من اللي يخلّصوا الدروس ويسلّموا المشروع ويدفعوا المبلغ كامل ويحضروا. ريمون بيعمل معاهم مكالمة واحدة حوالي 45 دقيقة: مراجعة الـ CV والبورتفوليو، وفين وإزاي يقدّموا. المكالمة خلال أسبوعين من تأكيد المقعد. التعيين قرار الشركة.",
+    cardLines: [
+      "لحد 5 مقاعد لمن يخلّص ويسلّم المشروع.",
+      "مكالمة واحدة مع ريمون، حوالي 45 دقيقة.",
+      "مراجعة الـ CV والبورتفوليو، وفين تقدّم.",
+    ],
     cardLink: "إزاي تحط المشروع على الـ CV",
     eyebrow: "بعد الكورس",
     title: "مراجعة الـ CV",
@@ -281,10 +284,9 @@ const ar: Messages = {
     certificate: "شهادة إتمام",
     duration: "المدة",
     method: "طريقة التعلم",
-    listPrice: "القائمة المرجعية",
-    lessBy: "أقل بـ",
     vodafone: "فودافون كاش",
     installment: "أو قسطين: {first} دلوقتي، و{second} خلال 30 يوم. الكورس يتفتح بعد القسط الأول.",
+    installmentShort: "قسطين: {first} دلوقتي، و{second} خلال 30 يوم",
   },
   checkout: {
     back: "رجوع لصفحة الكورس",
@@ -491,7 +493,11 @@ const en: Messages = {
   },
   career: {
     cardTitle: "After the course",
-    cardBody: "Up to 5 people in each adult course, from those who finish the lessons, submit the project, pay in full, and attend. Remon does one call of about 45 minutes with them: a review of the CV and portfolio, and where and how to apply. The call is within two weeks of the seat being confirmed. Hiring is the employer's decision.",
+    cardLines: [
+      "Up to 5 seats for people who finish and submit the project.",
+      "One call with Remon, about 45 minutes.",
+      "A review of the CV, the portfolio, and where to apply.",
+    ],
     cardLink: "How to put the project on a CV",
     eyebrow: "After the course",
     title: "CV review",
@@ -540,10 +546,9 @@ const en: Messages = {
     certificate: "Completion certificate",
     duration: "Length",
     method: "How you attend",
-    listPrice: "List price",
-    lessBy: "less by",
     vodafone: "Vodafone Cash",
     installment: "Or two payments: {first} now, and {second} within 30 days. The course opens after the first.",
+    installmentShort: "Two payments: {first} now, and {second} within 30 days",
   },
   checkout: {
     back: "Back to the course",
