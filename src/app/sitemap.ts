@@ -3,7 +3,7 @@ import { diplomas, goals } from "@/content/paths";
 import { SITE_URL } from "@/content/site";
 import { getCatalog } from "@/lib/catalog";
 
-const staticPages = ["about", "terms", "privacy", "refund", "goals", "diplomas", "kids", "verify"];
+const staticPages = ["about", "terms", "privacy", "refund", "goals", "diplomas", "kids", "verify", "career"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog();

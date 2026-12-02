@@ -92,6 +92,11 @@ export async function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/career" className={linkClass}>
+                {m.after}
+              </Link>
+            </li>
+            <li>
               <a href="https://remonromany.com" rel="noopener" className={linkClass}>
                 {m.portfolio}
               </a>

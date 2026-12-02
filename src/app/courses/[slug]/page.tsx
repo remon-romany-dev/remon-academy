@@ -19,6 +19,7 @@ import { courses, formatEgp, SITE_URL, trackById } from "@/content/site";
 import { getCatalog, getCourse } from "@/lib/catalog";
 import { groupSentence, requestNow } from "@/lib/meetings";
 import { installmentPlan } from "@/lib/installments";
+import { courseOffersCareer } from "@/lib/career";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeDiplomas, localizeGoals, localizeTrack, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -328,6 +329,15 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 </div>
               </dl>
             </div>
+            {courseOffersCareer(course.slug) ? (
+              <div className="mt-4 rounded-3xl border border-line bg-surface p-7">
+                <h2 className="font-display text-2xl font-black">{m.career.cardTitle}</h2>
+                <p className="mt-3 text-sm leading-7 text-muted">{m.career.cardBody}</p>
+                <Link href="/career" className="mt-4 inline-flex font-bold text-accent">
+                  {m.career.cardLink}
+                </Link>
+              </div>
+            ) : null}
           </aside>
         </div>
 

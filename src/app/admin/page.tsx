@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import Link from "next/link";
 import { adminSetPassword } from "@/actions/auth";
-import { reviewSubmission } from "@/actions/learning";
+import { reviewSubmission, grantCareerSeat, revokeCareerSeat } from "@/actions/learning";
 import { confirmManualPayment } from "@/actions/payments";
 import { fieldClass, ghostButtonClass } from "@/components/account/styles";
 import { PageFrame } from "@/components/site/page-frame";
+import { CAREER_SEATS, courseOffersCareer } from "@/lib/career";
 import { requireAdmin } from "@/lib/guards";
 import { cairoDay, cairoDayRange } from "@/lib/day";
 import { formatCairo, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
@@ -42,7 +43,7 @@ function enrollmentStatusLabel(status: PaymentStatus): string {
   }
 }
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ db?: string; password?: string }> }) {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<{ db?: string; password?: string; career?: string }> }) {
   await connection();
   const session = await requireAdmin();
   const search = await searchParams;
@@ -66,9 +67,19 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     ? await prisma.submission.findMany({
         include: { user: true, course: true },
         orderBy: { updatedAt: "desc" },
-        take: 20,
+        take: 40,
       })
     : [];
+  const grantedSeats = prisma
+    ? await prisma.submission.findMany({
+        where: { careerGrantedAt: { not: null } },
+        select: { courseId: true },
+      })
+    : [];
+  const seatsByCourse = new Map<string, number>();
+  for (const seat of grantedSeats) {
+    seatsByCourse.set(seat.courseId, (seatsByCourse.get(seat.courseId) ?? 0) + 1);
+  }
   const today = cairoDayRange();
   const todayMeetings = prisma
     ? await prisma.classMeeting.findMany({
@@ -119,6 +130,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       {search.db === "off" ? <p className="mt-4 text-sm text-red-300">قاعدة البيانات مش متوصلة.</p> : null}
       {search.password === "ok" ? <p className="mt-4 text-sm font-bold text-accent">كلمة السر اتسجلت. ابعتها للطالب على واتساب.</p> : null}
       {search.password === "short" ? <p className="mt-4 text-sm font-bold text-red-300">كلمة السر لازم تبقى 8 حروف على الأقل.</p> : null}
+      {search.career === "ok" ? <p className="mt-4 text-sm font-bold text-accent">مقعد المراجعة اتأكد، والإيميل اتبعت لو البريد شغال.</p> : null}
+      {search.career === "full" ? <p className="mt-4 text-sm font-bold text-red-300">الكورس ده فيه 5 مقاعد متأكدة.</p> : null}
+      {search.career === "notready" ? <p className="mt-4 text-sm font-bold text-red-300">المقعد بعد الدفع الكامل وإتمام كل الدروس.</p> : null}
+      {search.career === "kids" ? <p className="mt-4 text-sm font-bold text-red-300">كورسات الأطفال مش داخلة في مراجعة الـ CV.</p> : null}
       <p className="mt-4 text-base text-muted">زيارات الشهر ده: {visitCount}</p>
       {adminAccount ? (
         <section className="mt-8 rounded-3xl border border-line bg-surface p-6">
@@ -259,6 +274,33 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                   اتراجعت
                 </button>
               </form>
+            )}
+            {courseOffersCareer(submission.course.slug) ? (
+              <div className="mt-3">
+                <p className="text-sm text-muted">
+                  مقاعد المراجعة: {seatsByCourse.get(submission.courseId) ?? 0} من {CAREER_SEATS}
+                  {submission.user.phone ? ` · ${submission.user.phone}` : ""}
+                </p>
+                {submission.careerGrantedAt ? (
+                  <form action={revokeCareerSeat} className="mt-2">
+                    <input type="hidden" name="submissionId" value={submission.id} />
+                    <button type="submit" className="rounded-full border border-line px-4 py-2 text-sm font-bold">
+                      الغي مقعد المراجعة
+                    </button>
+                  </form>
+                ) : (seatsByCourse.get(submission.courseId) ?? 0) >= CAREER_SEATS ? (
+                  <p className="mt-2 text-sm font-bold">الخمسة اكتملوا في الكورس ده.</p>
+                ) : (
+                  <form action={grantCareerSeat} className="mt-2">
+                    <input type="hidden" name="submissionId" value={submission.id} />
+                    <button type="submit" className="rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-ink">
+                      أكد مقعد المراجعة
+                    </button>
+                  </form>
+                )}
+              </div>
+            ) : (
+              <p className="mt-3 text-sm text-muted">كورس أطفال، من غير مقعد مراجعة.</p>
             )}
           </li>
         ))}

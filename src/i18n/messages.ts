@@ -24,7 +24,27 @@ export type Messages = {
   team: { eyebrow: string; title: string; body: string; proof: string };
   faq: { eyebrow: string; title: string; body: string; items: { q: string; a: string }[] };
   final: { title: string; body: string; cta: string };
-  footer: { blurb: string; tracks: string; allCourses: string; links: string; goals: string; diplomas: string; kids: string; verify: string; how: string; team: string; faq: string; portfolio: string; about: string; terms: string; privacy: string; refund: string };
+  footer: { blurb: string; tracks: string; allCourses: string; links: string; goals: string; diplomas: string; kids: string; verify: string; how: string; team: string; faq: string; portfolio: string; about: string; terms: string; privacy: string; refund: string; after: string };
+  career: {
+    cardTitle: string;
+    cardBody: string;
+    cardLink: string;
+    eyebrow: string;
+    title: string;
+    intro: string;
+    everyoneTitle: string;
+    everyone: string[];
+    seatsTitle: string;
+    seats: string[];
+    knowTitle: string;
+    know: string[];
+    pool: string;
+    granted: string;
+    hint: string;
+    bookCall: string;
+    whatsapp: string;
+    diploma: string;
+  };
   course: {
     outcomes: string;
     syllabus: string;
@@ -168,7 +188,7 @@ const ar: Messages = {
     { title: "اختار مسارك", text: "برمجة، تصميم، تسويق، ذكاء اصطناعي أو بيانات. مش عارف تبدأ منين؟ كل كورس ليه صفحة بتقولك مناسب لمين." },
     { title: "شوف المنهج", text: "المنهج ظاهر قبل الدفع. الحصة أونلاين على Google Meet أو في القاعة، والفيديو المسجّل يتضاف لما يتسجل." },
     { title: "ادفع وادخل الكورس", text: "بعد الدفع تختار أونلاين على Google Meet أو حضور القاعة، والكورس يتفتح في حسابك." },
-    { title: "خد شهادتك", text: "كمّل الدروس واعمل مشروعك، واستلم شهادة PDF برقم تحقق يتراجع من بره." },
+    { title: "خد شهادتك", text: "كمّل الدروس واعمل مشروعك، واستلم شهادة PDF برقم تحقق يتراجع من بره. في كل كورس للكبار، لحد 5 بياخدوا مكالمة واحدة لمراجعة الـ CV." },
   ],
   team: {
     eyebrow: "المدرّبون",
@@ -187,6 +207,7 @@ const ar: Messages = {
       { q: "هلاقي الدروس بعد ما أخلص؟", a: "المنهج يفضل في حسابك. لما الفيديو يتسجل هتقدر ترجعله." },
       { q: "هاخد شهادة؟", a: "أيوه. بعد ما تكمّل الدروس وتسلّم المشروع، الشهادة بتنزل PDF وفيها رقم تحقق." },
       { q: "الدفع بيتم إزاي؟", a: "إنستا باي على 01270146047، أو فودافون كاش على 01065344806. بعد مراجعة التحويل الكورس يتفتح في حسابك. الكورس من 4000 جنيه ينفع يتقسم قسطين: يتفتح بعد القسط الأول، والشهادة وآخر الدروس بعد التاني خلال 30 يوم." },
+      { q: "فيه مساعدة في الـ CV بعد الكورس؟", a: "أي حد يخلّص يلاقي خطوات يحط بيها المشروع على الـ CV. وفي كل كورس للكبار، ريمون بيأكد لحد 5 مقاعد لمكالمة واحدة حوالي 45 دقيقة: مراجعة الـ CV والبورتفوليو وفين التقديم. المكالمة خلال أسبوعين من تأكيد المقعد، والتعيين قرار الشركة. كورسات الأطفال مش داخلة." },
     ],
   },
   final: { title: "احضر أونلاين أو في القاعة.", body: "المنهج ظاهر قبل الدفع. الحصة على Google Meet أو في القاعة، والفيديو المسجّل يتضاف لما يتسجل.", cta: "شوف الكورسات" },
@@ -207,6 +228,42 @@ const ar: Messages = {
     terms: "شروط الاستخدام",
     privacy: "الخصوصية",
     refund: "الاسترجاع",
+    after: "بعد الكورس",
+  },
+  career: {
+    cardTitle: "بعد الكورس",
+    cardBody: "لحد 5 في كل كورس للكبار، من اللي يخلّصوا الدروس ويسلّموا المشروع ويدفعوا المبلغ كامل ويحضروا. ريمون بيعمل معاهم مكالمة واحدة حوالي 45 دقيقة: مراجعة الـ CV والبورتفوليو، وفين وإزاي يقدّموا. المكالمة خلال أسبوعين من تأكيد المقعد. التعيين قرار الشركة.",
+    cardLink: "إزاي تحط المشروع على الـ CV",
+    eyebrow: "بعد الكورس",
+    title: "مراجعة الـ CV",
+    intro: "أي حد يخلّص الكورس يقدر يحط المشروع على الـ CV بالخطوات دي. وفي كل كورس للكبار، ريمون بيأكد لحد 5 مقاعد لمكالمة مراجعة واحدة.",
+    everyoneTitle: "لكل اللي يخلّصوا",
+    everyone: [
+      "اكتب سطر واحد: اسم المشروع، الأداة اللي استخدمتها، والنتيجة اللي طلعت.",
+      "حط رابط المشروع تحت التعليم أو تحت المشاريع.",
+      "اكتب اسم الكورس، ولو حابب حط رقم الشهادة لأن أي حد يقدر يراجعه من صفحة التحقق.",
+      "الجملة تبقى على المشروع نفسه: عملت إيه، وبإيه، وطلع إيه.",
+    ],
+    seatsTitle: "مقاعد المراجعة",
+    seats: [
+      "لحد 5 مقاعد في كل كورس للكبار، مش 5 على الأكاديمية كلها.",
+      "المقعد لمن خلّص الدروس، وسلّم المشروع، ودفع المبلغ كامل، وحضر أثناء الكورس.",
+      "ريمون هو اللي بيأكد المقاعد، والتأكيد يظهر في حسابك.",
+      "المكالمة واحدة، حوالي 45 دقيقة، خلال أسبوعين من التأكيد. فيها تعديل الـ CV والبورتفوليو، وفين وإزاي تقدّم.",
+      "التعيين قرار الشركة اللي بتقدّم لها.",
+      "كورسات الأطفال مش داخلة في المقاعد دي.",
+    ],
+    knowTitle: "إزاي تعرف إن المقعد بتاعك",
+    know: [
+      "لما تخلّص الشروط، الحساب يقول إنك ضمن اللي ريمون بيختار منهم.",
+      "لما المقعد يتأكد، الحساب يظهر كده، وتقدر تبعت على واتساب عشان تتفقوا على المعاد.",
+    ],
+    pool: "خلّصت الدروس، والدفع كامل، والمشروع متسجل. أنت ضمن اللي ريمون بيختار منهم لمراجعة الـ CV. المقاعد لحد 5 في الكورس ده.",
+    granted: "مقعد المراجعة اتأكد. مكالمة واحدة حوالي 45 دقيقة خلال أسبوعين من التأكيد.",
+    hint: "بعد ما تخلّص الدروس وتسلّم المشروع والدفع يبقى كامل، تدخل في اختيار لحد 5 مقاعد لمراجعة الـ CV.",
+    bookCall: "حدد معاد المكالمة على واتساب",
+    whatsapp: "أهلاً، مقعد مراجعة الـ CV في كورس {title} اتأكد. عايز نحدد معاد المكالمة.",
+    diploma: "كل كورس كبار جوه الدبلومة ليه لحد 5 مقاعد لمراجعة CV واحدة مع ريمون، بعد إتمام الكورس وتسليم مشروعه.",
   },
   course: {
     outcomes: "هتطلع منه بإيه",
@@ -386,7 +443,7 @@ const en: Messages = {
     { title: "Choose a path", text: "Programming, design, marketing, AI, or data. Each course page says who it is for." },
     { title: "Read the syllabus", text: "The syllabus is visible before you pay. Class is on Google Meet or in the hall. A recording is added when it exists." },
     { title: "Pay and join", text: "After payment you choose Google Meet or the hall, and the course opens in your account." },
-    { title: "Get your certificate", text: "Finish the lessons, submit the project, and download a PDF with a public verification number." },
+    { title: "Get your certificate", text: "Finish the lessons, submit the project, and download a PDF with a public verification number. In each adult course, up to 5 people get one CV review call." },
   ],
   team: {
     eyebrow: "Instructors",
@@ -405,6 +462,7 @@ const en: Messages = {
       { q: "Do I keep the lessons?", a: "The syllabus stays in your account. A recording stays there after it is uploaded." },
       { q: "Is there a certificate?", a: "Yes. After the lessons and the project, you get a PDF with a verification number." },
       { q: "How do I pay?", a: "InstaPay to 01270146047, or Vodafone Cash to 01065344806. The course opens after the transfer is checked. A course from 4,000 EGP can be split into two payments: it opens after the first, and the certificate and last lessons open after the second, within 30 days." },
+      { q: "Is there CV help after the course?", a: "Anyone who finishes gets steps for putting the project on a CV. In each adult course, Remon confirms up to 5 seats for one call of about 45 minutes: a CV and portfolio review, and where to apply. The call is within two weeks of the seat being confirmed, and hiring is the employer's decision. Kids courses are outside this." },
     ],
   },
   final: {
@@ -429,6 +487,42 @@ const en: Messages = {
     terms: "Terms",
     privacy: "Privacy",
     refund: "Refunds",
+    after: "After the course",
+  },
+  career: {
+    cardTitle: "After the course",
+    cardBody: "Up to 5 people in each adult course, from those who finish the lessons, submit the project, pay in full, and attend. Remon does one call of about 45 minutes with them: a review of the CV and portfolio, and where and how to apply. The call is within two weeks of the seat being confirmed. Hiring is the employer's decision.",
+    cardLink: "How to put the project on a CV",
+    eyebrow: "After the course",
+    title: "CV review",
+    intro: "Anyone who finishes a course can put the project on a CV with these steps. In each adult course, Remon confirms up to 5 seats for one review call.",
+    everyoneTitle: "For everyone who finishes",
+    everyone: [
+      "Write one line: the project name, the tool you used, and the result.",
+      "Put the project link under education or under projects.",
+      "Name the course, and add the certificate number if you want, because anyone can check it on the verification page.",
+      "Keep the sentence on the project itself: what you made, with what, and what came out.",
+    ],
+    seatsTitle: "Review seats",
+    seats: [
+      "Up to 5 seats in each adult course, not 5 for the whole academy.",
+      "A seat is for someone who finished the lessons, submitted the project, paid in full, and attended during the course.",
+      "Remon confirms the seats, and the confirmation shows in your account.",
+      "The call is once, about 45 minutes, within two weeks of confirmation. It covers the CV, the portfolio, and where and how to apply.",
+      "Hiring is the decision of the company you apply to.",
+      "Kids courses are outside these seats.",
+    ],
+    knowTitle: "How you know the seat is yours",
+    know: [
+      "When you meet the conditions, the account says you are among the people Remon is choosing from.",
+      "When the seat is confirmed, the account says so, and you can message on WhatsApp to set the time.",
+    ],
+    pool: "You finished the lessons, payment is complete, and the project is in. You are among the people Remon is choosing from for a CV review. There are up to 5 seats in this course.",
+    granted: "The review seat is confirmed. One call of about 45 minutes, within two weeks of confirmation.",
+    hint: "After you finish the lessons, submit the project, and the payment is complete, you enter the choice of up to 5 CV review seats.",
+    bookCall: "Set the call time on WhatsApp",
+    whatsapp: "Hello, my CV review seat for {title} is confirmed. I want to set the call time.",
+    diploma: "Each adult course inside the diploma has up to 5 seats for one CV review with Remon, after that course is finished and its project is submitted.",
   },
   course: {
     outcomes: "What you leave with",

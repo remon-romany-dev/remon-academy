@@ -85,6 +85,7 @@ export default async function DiplomaPage({ params }: DiplomaPageProps) {
           ? "كل كورس يتفتح في الحساب بعد دفعه. حجز الدبلومة رسالة واتساب عشان الخصم يتظبط."
           : "Each course opens in your account after it is paid. Booking the diploma is a WhatsApp message so the discount can be applied."}
       </p>
+      <p className="mt-3 text-sm leading-7 text-muted">{m.career.diploma}</p>
     </PageFrame>
   );
 }

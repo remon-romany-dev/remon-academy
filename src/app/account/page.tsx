@@ -5,6 +5,8 @@ import { changePassword, logoutAction, updateProfile } from "@/actions/auth";
 import { submitProject, updateStudyMode } from "@/actions/learning";
 import { buttonClass, fieldClass, ghostButtonClass } from "@/components/account/styles";
 import { PageFrame } from "@/components/site/page-frame";
+import { whatsappLink } from "@/content/contact";
+import { courseOffersCareer } from "@/lib/career";
 import { requireUser } from "@/lib/guards";
 import { canJoinMeeting, courseAllowsHall, formatCairo, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
 import { lessonNeedsSecondInstallment } from "@/lib/installments";
@@ -275,6 +277,25 @@ export default async function AccountPage({
                     {project && !project.reviewed ? <p className="text-sm text-muted">{tx("التسليم متسجل ومستني المراجعة.", "The submission is saved and waiting for review.")}</p> : null}
                     {project && percent < 100 ? <p className="text-sm text-muted">{tx("خلّص الدروس عشان الشهادة.", "Finish the lessons to get the certificate.")}</p> : null}
                   </form>
+                ) : null}
+                {courseOffersCareer(enrollment.course.slug) ? (
+                  <div className="mt-5 rounded-2xl border border-line px-4 py-3 text-sm leading-6">
+                    <p className="font-bold">{copy.career.cardTitle}</p>
+                    <p className="mt-1 text-muted">
+                      {project?.careerGrantedAt ? copy.career.granted : ready ? copy.career.pool : copy.career.hint}
+                    </p>
+                    {project?.careerGrantedAt ? (
+                      <a
+                        href={whatsappLink(copy.career.whatsapp.replace("{title}", titleOf(enrollment.course.slug, enrollment.course.title)))}
+                        className="mt-2 inline-flex font-bold text-accent"
+                      >
+                        {copy.career.bookCall}
+                      </a>
+                    ) : null}
+                    <Link href="/career" className="mt-2 block font-bold text-accent">
+                      {copy.career.cardLink}
+                    </Link>
+                  </div>
                 ) : null}
               </li>
             );

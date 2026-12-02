@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { CONTACT } from "@/content/contact";
+import { CAREER_SEATS, courseOffersCareer } from "@/lib/career";
 import { courseAllowsHall, studyMode } from "@/lib/meetings";
 import { lessonNeedsSecondInstallment } from "@/lib/installments";
+import { sendMail } from "@/lib/mail";
 import { getPrisma } from "@/lib/prisma";
 
 function projectUrl(value: string): string | null {
@@ -131,6 +134,75 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
     redirect("/admin");
   }
   await prisma.submission.update({ where: { id: row.id }, data: { reviewed: true } });
+  revalidatePath("/admin");
+  revalidatePath("/account");
+  redirect("/admin");
+}
+
+export async function grantCareerSeat(formData: FormData): Promise<void> {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    redirect("/login?next=/admin");
+  }
+  const submissionId = String(formData.get("submissionId") ?? "");
+  const prisma = getPrisma();
+  if (!prisma) {
+    redirect("/admin?db=off");
+  }
+  const row = await prisma.submission.findUnique({
+    where: { id: submissionId },
+    include: { user: true, course: { include: { lessons: true } } },
+  });
+  if (!row) {
+    redirect("/admin");
+  }
+  if (!courseOffersCareer(row.course.slug)) {
+    redirect("/admin?career=kids");
+  }
+  const enrollment = await prisma.enrollment.findFirst({
+    where: { userId: row.userId, courseId: row.courseId },
+  });
+  const done = await prisma.lessonProgress.count({
+    where: { userId: row.userId, lesson: { courseId: row.courseId } },
+  });
+  const total = row.course.lessons.length;
+  if (!enrollment || enrollment.status !== "paid" || total === 0 || done < total) {
+    redirect("/admin?career=notready");
+  }
+  if (!row.careerGrantedAt) {
+    const taken = await prisma.submission.count({
+      where: { courseId: row.courseId, careerGrantedAt: { not: null } },
+    });
+    if (taken >= CAREER_SEATS) {
+      redirect("/admin?career=full");
+    }
+    await prisma.submission.update({ where: { id: row.id }, data: { careerGrantedAt: new Date() } });
+    await sendMail({
+      to: row.user.email,
+      subject: "مقعد مراجعة الـ CV في أكاديمية ريمون",
+      text: `أهلاً ${row.user.name}، مقعدك في مراجعة الـ CV لكورس ${row.course.title} اتأكد. مكالمة واحدة حوالي 45 دقيقة خلال أسبوعين، بنراجع فيها الـ CV والبورتفوليو وفين تقدّم. التعيين قرار الشركة. ابعت على واتساب ${CONTACT.phoneDisplay} عشان نحدد المعاد.`,
+    });
+  }
+  revalidatePath("/admin");
+  revalidatePath("/account");
+  redirect("/admin?career=ok");
+}
+
+export async function revokeCareerSeat(formData: FormData): Promise<void> {
+  const session = await auth();
+  if (session?.user?.role !== "admin") {
+    redirect("/login?next=/admin");
+  }
+  const submissionId = String(formData.get("submissionId") ?? "");
+  const prisma = getPrisma();
+  if (!prisma) {
+    redirect("/admin?db=off");
+  }
+  const row = await prisma.submission.findUnique({ where: { id: submissionId } });
+  if (!row?.careerGrantedAt) {
+    redirect("/admin");
+  }
+  await prisma.submission.update({ where: { id: row.id }, data: { careerGrantedAt: null } });
   revalidatePath("/admin");
   revalidatePath("/account");
   redirect("/admin");

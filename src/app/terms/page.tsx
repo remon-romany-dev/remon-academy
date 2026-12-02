@@ -20,7 +20,7 @@ export default async function TermsPage() {
         eyebrow="Legal"
         title="Terms of use"
         intro="By using the site or joining a course, you agree to the following terms."
-        updated="14 November 2026"
+        updated="2 December 2026"
         sections={[
           {
             heading: "The account",
@@ -31,6 +31,15 @@ export default async function TermsPage() {
             paragraphs: [
               "Prices are shown in Egyptian pounds and can change before you join. After payment is confirmed, the course opens. A course from 4,000 EGP can be paid in two installments, and it opens after the first.",
               "Payment is currently a manual transfer (InstaPay or Vodafone Cash). You then send the receipt on WhatsApp, and access opens after it is checked.",
+            ],
+          },
+          {
+            heading: "After the course",
+            list: [
+              "Anyone who finishes can use the written steps for putting the project on a CV.",
+              "In each adult course, Remon confirms up to 5 review seats. A seat is for someone who finished the lessons, submitted the project, paid in full, and attended.",
+              "The review is one call of about 45 minutes within two weeks of the seat being confirmed. It covers the CV, the portfolio, and where to apply.",
+              "Hiring stays the employer's decision. Kids courses are outside this review.",
             ],
           },
           {
@@ -66,7 +75,7 @@ export default async function TermsPage() {
       eyebrow="قانوني"
       title="شروط الاستخدام"
       intro="باستخدامك للموقع أو اشتراكك في أي كورس، فأنت موافق على الشروط التالية. اقراها بتمهّل."
-      updated="14 نوفمبر 2026"
+      updated="2 ديسمبر 2026"
       sections={[
         {
           heading: "الحساب",
@@ -79,8 +88,17 @@ export default async function TermsPage() {
             "الدفع حاليًا بتحويل يدوي (إنستا باي أو فودافون كاش) وبعدها بتبعت إيصال التحويل على واتساب، والتفعيل بيتم بعد المراجعة.",
           ],
         },
-        {
-          heading: "المحتوى والملكية الفكرية",
+          {
+            heading: "بعد الكورس",
+            list: [
+              "أي حد يخلّص يقدر يستخدم خطوات كتابة المشروع على الـ CV.",
+              "في كل كورس للكبار، ريمون بيأكد لحد 5 مقاعد مراجعة. المقعد لمن خلّص الدروس، وسلّم المشروع، ودفع المبلغ كامل، وحضر.",
+              "المراجعة مكالمة واحدة حوالي 45 دقيقة خلال أسبوعين من تأكيد المقعد. فيها الـ CV والبورتفوليو وفين التقديم.",
+              "التعيين يفضل قرار الشركة. كورسات الأطفال مش داخلة في المراجعة دي.",
+            ],
+          },
+          {
+            heading: "المحتوى والملكية الفكرية",
           list: ["كل دروس ومواد الكورسات ملك أكاديمية ريمون.", "الاشتراك بيدّيك حق المشاهدة والتعلم الشخصي فقط.", "ممنوع تسجيل الدروس أو نشرها أو بيعها أو مشاركتها مع حد غير مشترك."],
         },
         {
