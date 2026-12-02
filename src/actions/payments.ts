@@ -4,8 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { SITE_NAME } from "@/content/site";
-import { activateEnrollment } from "@/lib/fulfill";
-import { courseAllowsHall, studyMode, studyModeLabel } from "@/lib/meetings";
+import { courseAllowsHall, formatCairo, studyMode, studyModeLabel } from "@/lib/meetings";
+import { INSTALLMENT_DAYS, installmentPlan } from "@/lib/installments";
 import { requireAdmin } from "@/lib/guards";
 import { sendMail } from "@/lib/mail";
 import { notifyOwner } from "@/lib/notify";
@@ -55,8 +55,22 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
   if (!course || !course.published) {
     redirect("/#courses");
   }
+  const plan = installmentPlan(course.priceEgp);
+  const requestedPart = String(formData.get("part") ?? "1") === "2" ? 2 : 1;
+  const wantsSplit = String(formData.get("plan") ?? "full") === "split" && plan.parts === 2;
+  const part = requestedPart === 2 && plan.parts === 2 ? 2 : 1;
+  const parts = part === 2 || wantsSplit ? 2 : 1;
+  if (part === 2) {
+    const first = await prisma.payment.findFirst({
+      where: { userId: session.user.id, courseId: course.id, part: 1, parts: 2, status: { in: ["pending", "paid"] } },
+    });
+    if (!first) {
+      redirect(`/checkout/${slug}`);
+    }
+  }
+  const amountEgp = parts === 2 ? (part === 1 ? plan.first : plan.second) : course.priceEgp;
   const pending = await prisma.payment.findFirst({
-    where: { userId: session.user.id, courseId: course.id, provider, status: "pending" },
+    where: { userId: session.user.id, courseId: course.id, part, status: "pending" },
   });
   if (!pending) {
     await prisma.payment.create({
@@ -64,13 +78,18 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
         userId: session.user.id,
         courseId: course.id,
         provider,
-        amountEgp: course.priceEgp,
+        amountEgp,
+        part,
+        parts,
         status: "pending",
         reference: reference || null,
       },
     });
-  } else if (reference) {
-    await prisma.payment.update({ where: { id: pending.id }, data: { reference } });
+  } else if (reference || pending.amountEgp !== amountEgp || pending.parts !== parts) {
+    await prisma.payment.update({
+      where: { id: pending.id },
+      data: { reference: reference || pending.reference, amountEgp, parts, provider },
+    });
   }
   const mode = studyMode(String(formData.get("mode") ?? ""), courseAllowsHall(course.attendance));
   await prisma.enrollment.upsert({
@@ -89,7 +108,8 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
       `الإيميل: ${student?.email ?? session.user.email ?? ""}`,
       `الموبايل: ${student?.phone || "مش متسجل"}`,
       `الكورس: ${course.title}`,
-      `المبلغ: ${course.priceEgp.toLocaleString("en-US")} جنيه`,
+      `المبلغ: ${amountEgp.toLocaleString("en-US")} جنيه`,
+      parts === 2 ? `القسط: ${part} من ${parts}` : "الخطة: دفعة واحدة",
       `الدفع: ${providerName}`,
       `الحضور: ${studyModeLabel(mode)}`,
       `رقم العملية: ${reference || "مش متسجل"}`,
@@ -101,7 +121,7 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
     await sendMail({
       to: studentEmail,
       subject: `استلمنا طلب الاشتراك — ${course.title}`,
-      text: `أهلاً ${student?.name ?? session.user.name ?? ""}\nاستلمنا طلب تحويل كورس ${course.title} بمبلغ ${course.priceEgp.toLocaleString("en-US")} جنيه.\nبعد مراجعة الإيصال الكورس هيتفتح في حسابك:\n${origin}/account\n${SITE_NAME}`,
+      text: `أهلاً ${student?.name ?? session.user.name ?? ""}\nاستلمنا طلب تحويل كورس ${course.title} بمبلغ ${amountEgp.toLocaleString("en-US")} جنيه${parts === 2 ? `، القسط ${part} من ${parts}` : ""}.\nبعد مراجعة الإيصال هتلاقي التحديث في حسابك:\n${origin}/account\n${SITE_NAME}`,
     });
   }
   redirect("/account?sent=1");
@@ -192,14 +212,44 @@ export async function confirmManualPayment(formData: FormData): Promise<void> {
     redirect("/admin");
   }
   if (decision === "paid") {
-    await activateEnrollment(payment.userId, payment.courseId, payment.id);
+    await prisma.payment.update({ where: { id: payment.id }, data: { status: "paid" } });
+    const paidRows = await prisma.payment.findMany({
+      where: { userId: payment.userId, courseId: payment.courseId, status: "paid" },
+    });
+    const parts = Math.max(payment.parts, ...paidRows.map((row) => row.parts));
+    const paidParts = new Set(paidRows.map((row) => row.part));
+    const fullyPaid = parts < 2 || (paidParts.has(1) && paidParts.has(2));
+    const firstPaid = paidParts.has(1);
+    const existing = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId: payment.userId, courseId: payment.courseId } },
+    });
+    const due = new Date(Date.now() + INSTALLMENT_DAYS * 24 * 60 * 60 * 1000);
+    if (fullyPaid) {
+      await prisma.enrollment.upsert({
+        where: { userId_courseId: { userId: payment.userId, courseId: payment.courseId } },
+        create: { userId: payment.userId, courseId: payment.courseId, status: "paid", balanceDueAt: null },
+        update: { status: "paid", balanceDueAt: null },
+      });
+    } else if (firstPaid) {
+      await prisma.enrollment.upsert({
+        where: { userId_courseId: { userId: payment.userId, courseId: payment.courseId } },
+        create: { userId: payment.userId, courseId: payment.courseId, status: "partial", balanceDueAt: due },
+        update: { status: "partial", balanceDueAt: existing?.balanceDueAt ?? due },
+      });
+    }
     const paid = await prisma.payment.findUnique({ where: { id: payment.id }, include: { user: true, course: true } });
     if (paid) {
       const origin = process.env["AUTH_URL"] ?? "https://courses.remonromany.com";
+      const plan = installmentPlan(paid.course.priceEgp);
+      const opened = fullyPaid
+        ? `كورس ${paid.course.title} اتفتح كامل في حسابك، والشهادة متاحة بعد المنهج والمشروع:\n${origin}/learn/${paid.course.slug}`
+        : firstPaid
+          ? `القسط الأول اتأكد، وكورس ${paid.course.title} اتفتح. القسط التاني ${plan.second.toLocaleString("en-US")} جنيه خلال ${INSTALLMENT_DAYS} يوم، قبل ${formatCairo(existing?.balanceDueAt ?? due, "ar")}. الشهادة وآخر الدروس يتفتحوا بعد القسط التاني:\n${origin}/account`
+          : `القسط التاني اتسجل. الكورس يكمل لما القسط الأول يتأكد كمان:\n${origin}/account`;
       await sendMail({
         to: paid.user.email,
-        subject: `الكورس اتفتح — ${paid.course.title}`,
-        text: `أهلاً ${paid.user.name}\nراجعنا التحويل، وكورس ${paid.course.title} اتفتح في حسابك:\n${origin}/learn/${paid.course.slug}\n${SITE_NAME}`,
+        subject: fullyPaid ? `الكورس اتفتح — ${paid.course.title}` : `تحديث القسط — ${paid.course.title}`,
+        text: `أهلاً ${paid.user.name}\nراجعنا التحويل.\n${opened}\n${SITE_NAME}`,
       });
     }
   } else if (decision === "failed") {

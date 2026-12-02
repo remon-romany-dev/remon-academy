@@ -41,7 +41,7 @@ async function notifyStudents(courseId: string, courseTitle: string, meeting: { 
     return;
   }
   const students = await prisma.enrollment.findMany({
-    where: { courseId, status: "paid", mode: meeting.kind },
+    where: { courseId, status: { in: ["paid", "partial"] }, mode: meeting.kind },
     include: { user: true },
   });
   const where = meeting.kind === "online" ? meeting.meetUrl ?? "" : meeting.place ?? "";
@@ -126,7 +126,7 @@ export async function saveAttendance(formData: FormData): Promise<void> {
   const requested = [...new Set(formData.getAll("studentId").map(String))];
   const present = new Set(formData.getAll("present").map(String));
   const enrolled = await prisma.enrollment.findMany({
-    where: { courseId: meeting.courseId, status: "paid", userId: { in: requested } },
+    where: { courseId: meeting.courseId, status: { in: ["paid", "partial"] }, userId: { in: requested } },
     select: { userId: true },
   });
   if (enrolled.length > 0) {

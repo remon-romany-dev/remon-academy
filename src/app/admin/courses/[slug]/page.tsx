@@ -37,7 +37,7 @@ export default async function EditCoursePage({
     include: {
       lessons: { orderBy: { position: "asc" } },
       meetings: { orderBy: { startsAt: "asc" }, include: { attendance: true } },
-      enrollments: { where: { status: "paid" }, include: { user: true }, orderBy: { createdAt: "asc" } },
+      enrollments: { where: { status: { in: ["paid", "partial"] } }, include: { user: true }, orderBy: { createdAt: "asc" } },
       _count: { select: { enrollments: { where: { status: { in: ["paid", "pending"] } } } } },
     },
   });

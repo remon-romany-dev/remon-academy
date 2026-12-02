@@ -44,6 +44,7 @@ export type Messages = {
     listPrice: string;
     lessBy: string;
     vodafone: string;
+    installment: string;
   };
   checkout: {
     back: string;
@@ -75,6 +76,13 @@ export type Messages = {
     priceNote: string;
     refund: string;
     receipt: string;
+    plan: string;
+    payFull: string;
+    paySplit: string;
+    splitNote: string;
+    secondIntro: string;
+    receiptPart: string;
+    sendFirst: string;
   };
   contact: { eyebrow: string; title: string; body: string; whatsapp: string; email: string; linkedin: string; wa: string };
   reviews: { eyebrow: string; title: string; items: { quote: string; course: string }[] };
@@ -90,6 +98,8 @@ export type Messages = {
     afterPay: string;
     finished: string;
     open: string;
+    tail: string;
+    paySecond: string;
   };
   auth: {
     account: string;
@@ -176,7 +186,7 @@ const ar: Messages = {
       { q: "لو أنا مبتدئ تمامًا أقدر أبدأ؟", a: "أيوه. كورسات التأسيس مش طالبة خلفية. الكورس المتقدم مكتوب عليه المستوى المطلوب." },
       { q: "هلاقي الدروس بعد ما أخلص؟", a: "المنهج يفضل في حسابك. لما الفيديو يتسجل هتقدر ترجعله." },
       { q: "هاخد شهادة؟", a: "أيوه. بعد ما تكمّل الدروس وتسلّم المشروع، الشهادة بتنزل PDF وفيها رقم تحقق." },
-      { q: "الدفع بيتم إزاي؟", a: "إنستا باي على 01270146047، أو فودافون كاش على 01065344806. بعد مراجعة التحويل الكورس يتفتح في حسابك." },
+      { q: "الدفع بيتم إزاي؟", a: "إنستا باي على 01270146047، أو فودافون كاش على 01065344806. بعد مراجعة التحويل الكورس يتفتح في حسابك. الكورس من 4000 جنيه ينفع يتقسم قسطين: يتفتح بعد القسط الأول، والشهادة وآخر الدروس بعد التاني خلال 30 يوم." },
     ],
   },
   final: { title: "احضر أونلاين أو في القاعة.", body: "المنهج ظاهر قبل الدفع. الحصة على Google Meet أو في القاعة، والفيديو المسجّل يتضاف لما يتسجل.", cta: "شوف الكورسات" },
@@ -217,6 +227,7 @@ const ar: Messages = {
     listPrice: "القائمة المرجعية",
     lessBy: "أقل بـ",
     vodafone: "فودافون كاش",
+    installment: "أو قسطين: {first} دلوقتي، و{second} خلال 30 يوم. الكورس يتفتح بعد القسط الأول.",
   },
   checkout: {
     back: "رجوع لصفحة الكورس",
@@ -248,6 +259,13 @@ const ar: Messages = {
     priceNote: "السعر بالجنيه. الاسترجاع خلال 7 أيام بشروط، اقرا",
     refund: "سياسة الاسترجاع",
     receipt: "أهلاً، حوّلت {price} جنيه للاشتراك في كورس {title}. دي صورة الإيصال، واسمي: ",
+    plan: "طريقة الدفع",
+    payFull: "دفعة واحدة",
+    paySplit: "قسطين",
+    splitNote: "القسط الأول {first}، والتاني {second} خلال 30 يوم من تأكيد الأول. الكورس يتفتح بعد القسط الأول، والشهادة بعد التاني.",
+    secondIntro: "القسط الأول متسجل. حوّل الباقي، وبعد المراجعة الشهادة وآخر الدروس يتفتحوا.",
+    receiptPart: "أهلاً، حوّلت {price} جنيه، القسط {part} من {parts}، للاشتراك في كورس {title}. دي صورة الإيصال، واسمي: ",
+    sendFirst: "ابعت إيصال القسط الأول على واتساب",
   },
   contact: {
     eyebrow: "تواصل",
@@ -279,6 +297,8 @@ const ar: Messages = {
     afterPay: "بعد الاشتراك",
     finished: "خلّصها",
     open: "مفتوح",
+    tail: "آخر الدروس والشهادة يتفتحوا بعد القسط التاني.",
+    paySecond: "ادفع القسط التاني",
   },
   auth: {
     account: "الحساب",
@@ -384,7 +404,7 @@ const en: Messages = {
       { q: "Can a complete beginner start?", a: "Yes. Foundation courses do not require a background. An advanced course says what it expects." },
       { q: "Do I keep the lessons?", a: "The syllabus stays in your account. A recording stays there after it is uploaded." },
       { q: "Is there a certificate?", a: "Yes. After the lessons and the project, you get a PDF with a verification number." },
-      { q: "How do I pay?", a: "InstaPay to 01270146047, or Vodafone Cash to 01065344806. The course opens after the transfer is checked." },
+      { q: "How do I pay?", a: "InstaPay to 01270146047, or Vodafone Cash to 01065344806. The course opens after the transfer is checked. A course from 4,000 EGP can be split into two payments: it opens after the first, and the certificate and last lessons open after the second, within 30 days." },
     ],
   },
   final: {
@@ -429,6 +449,7 @@ const en: Messages = {
     listPrice: "List price",
     lessBy: "less by",
     vodafone: "Vodafone Cash",
+    installment: "Or two payments: {first} now, and {second} within 30 days. The course opens after the first.",
   },
   checkout: {
     back: "Back to the course",
@@ -460,6 +481,13 @@ const en: Messages = {
     priceNote: "Price in Egyptian pounds. Refunds within 7 days under the",
     refund: "refund policy",
     receipt: "Hello, I transferred {price} EGP for {title}. This is the receipt, and my name is: ",
+    plan: "How you pay",
+    payFull: "One payment",
+    paySplit: "Two payments",
+    splitNote: "The first payment is {first}, and the second is {second} within 30 days of the first being confirmed. The course opens after the first, and the certificate after the second.",
+    secondIntro: "The first payment is recorded. Transfer the rest, and the certificate and last lessons open after it is checked.",
+    receiptPart: "Hello, I transferred {price} EGP, payment {part} of {parts}, for {title}. This is the receipt, and my name is: ",
+    sendFirst: "Send the first-payment receipt on WhatsApp",
   },
   contact: {
     eyebrow: "Contact",
@@ -491,6 +519,8 @@ const en: Messages = {
     afterPay: "After you join",
     finished: "Done",
     open: "Open",
+    tail: "The last lessons and the certificate open after the second payment.",
+    paySecond: "Pay the second installment",
   },
   auth: {
     account: "Account",

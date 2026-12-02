@@ -7,6 +7,7 @@ import { buttonClass, fieldClass, ghostButtonClass } from "@/components/account/
 import { PageFrame } from "@/components/site/page-frame";
 import { requireUser } from "@/lib/guards";
 import { canJoinMeeting, courseAllowsHall, formatCairo, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
+import { lessonNeedsSecondInstallment } from "@/lib/installments";
 import { getPrisma } from "@/lib/prisma";
 import { getCatalog } from "@/lib/catalog";
 import { getLocale } from "@/i18n/locale";
@@ -47,9 +48,8 @@ export default async function AccountPage({
     : [];
   const progress = prisma ? await prisma.lessonProgress.findMany({ where: { userId: session.user.id } }) : [];
   const submissions = prisma ? await prisma.submission.findMany({ where: { userId: session.user.id } }) : [];
-  const pendingPayments = prisma
-    ? await prisma.payment.findMany({ where: { userId: session.user.id, status: "pending" } })
-    : [];
+  const coursePayments = prisma ? await prisma.payment.findMany({ where: { userId: session.user.id } }) : [];
+  const pendingPayments = coursePayments.filter((payment) => payment.status === "pending");
   const profile = prisma ? await prisma.user.findUnique({ where: { id: session.user.id } }) : null;
   const courseIds = enrollments.map((enrollment) => enrollment.course.id);
   const meetings = prisma && courseIds.length > 0
@@ -81,7 +81,7 @@ export default async function AccountPage({
   const nextMeeting = meetings
     .filter((meeting) => {
       const enrollment = enrollments.find((item) => item.course.id === meeting.courseId);
-      return enrollment?.status === "paid" && enrollment.mode === meeting.kind && canJoinMeeting(meeting.startsAt);
+      return (enrollment?.status === "paid" || enrollment?.status === "partial") && enrollment.mode === meeting.kind && canJoinMeeting(meeting.startsAt);
     })
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime())[0];
   const nextCourse = nextMeeting ? enrollments.find((item) => item.course.id === nextMeeting.courseId)?.course : undefined;
@@ -145,21 +145,33 @@ export default async function AccountPage({
             const total = enrollment.course.lessons.length;
             const finished = enrollment.course.lessons.filter((lesson) => done.has(lesson.id)).length;
             const percent = total === 0 ? 0 : Math.round((finished / total) * 100);
-            const open = enrollment.status === "paid";
+            const open = enrollment.status === "paid" || enrollment.status === "partial";
+            const full = enrollment.status === "paid";
             const project = submitted.get(enrollment.course.id);
-            const ready = open && percent === 100 && Boolean(project);
+            const ready = full && percent === 100 && Boolean(project);
+            const secondPending = coursePayments.some((payment) => payment.courseId === enrollment.course.id && payment.part === 2 && payment.status === "pending");
             return (
               <li key={enrollment.id} className="rounded-3xl border border-line bg-surface p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <h2 className="font-display text-2xl font-black">{titleOf(enrollment.course.slug, enrollment.course.title)}</h2>
                   <span className="rounded-full bg-background px-3 py-1 text-sm font-bold">
-                    {open ? tx("مفتوح", "Open") : tx("مستني تأكيد الدفع", "Waiting for payment")}
+                    {full ? tx("مفتوح", "Open") : enrollment.status === "partial" ? tx("القسط 1 من 2 اتدفع", "Installment 1 of 2 is paid") : tx("مستني تأكيد الدفع", "Waiting for payment")}
                   </span>
                 </div>
                 <p className="mt-3 text-sm text-muted">
                   {studyModeLabel(enrollment.mode, locale)} · {finished} {tx("من", "of")} {total} {tx("دروس", "lessons")} · {percent}%
                 </p>
-                {!open && referenceByCourse.get(enrollment.course.id) ? (
+                {enrollment.status === "partial" ? (
+                  <p className="mt-2 text-sm leading-6 text-muted">
+                    {tx("القسط التاني خلال 30 يوم", "The second payment is due within 30 days")}
+                    {enrollment.balanceDueAt ? ` · ${formatCairo(enrollment.balanceDueAt, locale)}` : ""}.{" "}
+                    {secondPending ? tx("إيصال القسط التاني مستني المراجعة.", "The second receipt is waiting to be checked.") : null}{" "}
+                    <Link href={`/checkout/${enrollment.course.slug}?part=2`} className="font-bold text-accent">
+                      {tx("ادفع القسط التاني", "Pay the second installment")}
+                    </Link>
+                  </p>
+                ) : null}
+                {!full && referenceByCourse.get(enrollment.course.id) ? (
                   <p className="mt-2 text-sm text-muted" dir="ltr">
                     {tx("رقم العملية", "Reference")}: {referenceByCourse.get(enrollment.course.id)}
                   </p>
@@ -177,7 +189,13 @@ export default async function AccountPage({
                           <span>
                             {lesson.position}. {lessonTitle(enrollment.course.slug, lesson.position, lesson.title, locale)}
                           </span>
-                          <span className="text-muted">{mark ? `${tx("خلّصها", "Done")} ${formatCairo(mark.completedAt, locale)}` : tx("لسه", "Not yet")}</span>
+                          <span className="text-muted">
+                            {enrollment.status === "partial" && lessonNeedsSecondInstallment(lesson.position, total)
+                              ? tx("بعد القسط التاني", "After the second payment")
+                              : mark
+                                ? `${tx("خلّصها", "Done")} ${formatCairo(mark.completedAt, locale)}`
+                                : tx("لسه", "Not yet")}
+                          </span>
                         </li>
                       );
                     })}
@@ -238,7 +256,7 @@ export default async function AccountPage({
                       })}
                   </ul>
                 ) : null}
-                {open ? (
+                {full ? (
                   <form id={`project-${enrollment.course.slug}`} action={submitProject} className="mt-5 space-y-3">
                     <input type="hidden" name="slug" value={enrollment.course.slug} />
                     <p className="text-sm font-bold">{tx("المشروع النهائي", "Final project")}</p>

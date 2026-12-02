@@ -8,6 +8,7 @@ import { LessonPlayer } from "@/components/lesson/player";
 import { PageFrame } from "@/components/site/page-frame";
 import { bunnyEmbedUrl, getCourse, getCourseRecord } from "@/lib/catalog";
 import { canJoinMeeting, formatCairo } from "@/lib/meetings";
+import { lessonNeedsSecondInstallment } from "@/lib/installments";
 import { getLocale } from "@/i18n/locale";
 import { lessonTitle } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -47,7 +48,7 @@ export default async function LearnPage({
   const prisma = getPrisma();
   let title = "";
   let lessons: LessonView[] = [];
-  let paid = false;
+  let access: "full" | "partial" | "none" = "none";
   let study: "online" | "hall" = "online";
 
   if (record) {
@@ -66,7 +67,7 @@ export default async function LearnPage({
       const enrollment = await prisma.enrollment.findUnique({
         where: { userId_courseId: { userId: session.user.id, courseId: record.id } },
       });
-      paid = enrollment?.status === "paid";
+      access = enrollment?.status === "paid" ? "full" : enrollment?.status === "partial" ? "partial" : "none";
       study = enrollment?.mode ?? "online";
     }
   } else {
@@ -88,7 +89,9 @@ export default async function LearnPage({
   if (!current) {
     notFound();
   }
-  const locked = !current.isFree && !paid && session?.user?.role !== "admin";
+  const admin = session?.user?.role === "admin";
+  const tailLocked = access === "partial" && lessonNeedsSecondInstallment(current.position, lessons.length);
+  const locked = (!current.isFree && access === "none" && !admin) || (tailLocked && !admin);
   const finishedIds = new Set<string>();
   if (session?.user && prisma && record) {
     const rows = await prisma.lessonProgress.findMany({
@@ -100,7 +103,7 @@ export default async function LearnPage({
     }
   }
   const completed = finishedIds.has(current.id);
-  const nextMeeting = record && prisma && session?.user && (paid || session.user.role === "admin")
+  const nextMeeting = record && prisma && session?.user && (access !== "none" || admin)
     ? await prisma.classMeeting.findFirst({
         where: {
           courseId: record.id,
@@ -122,7 +125,7 @@ export default async function LearnPage({
       <div className="mt-8 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <ol className="space-y-2">
           {lessons.map((lesson) => {
-            const lessonLocked = !lesson.isFree && !paid && session?.user?.role !== "admin";
+            const lessonLocked = (!lesson.isFree && access === "none" && !admin) || (access === "partial" && lessonNeedsSecondInstallment(lesson.position, lessons.length) && !admin);
             return (
               <li key={lesson.id}>
                 <Link
@@ -135,7 +138,7 @@ export default async function LearnPage({
                     {lesson.position}. {lessonTitle(slug, lesson.position, lesson.title, locale)}
                   </span>
                   <span>
-                    {lessonLocked ? copy.learn.afterPay : finishedIds.has(lesson.id) ? copy.learn.finished : copy.learn.open}
+                    {lessonLocked ? (access === "partial" ? copy.learn.paySecond : copy.learn.afterPay) : finishedIds.has(lesson.id) ? copy.learn.finished : copy.learn.open}
                   </span>
                 </Link>
               </li>
@@ -145,9 +148,9 @@ export default async function LearnPage({
         <div>
           {locked ? (
             <div className="rounded-3xl border border-line bg-surface p-6">
-              <p className="text-base leading-7 text-muted">{copy.learn.lockedBody}</p>
-              <Link href={`/checkout/${slug}`} className={`${buttonClass} mt-5`}>
-                {copy.learn.subscribe}
+              <p className="text-base leading-7 text-muted">{tailLocked ? copy.learn.tail : copy.learn.lockedBody}</p>
+              <Link href={tailLocked ? `/checkout/${slug}?part=2` : `/checkout/${slug}`} className={`${buttonClass} mt-5`}>
+                {tailLocked ? copy.learn.paySecond : copy.learn.subscribe}
               </Link>
             </div>
           ) : (

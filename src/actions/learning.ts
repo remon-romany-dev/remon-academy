@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { courseAllowsHall, studyMode } from "@/lib/meetings";
+import { lessonNeedsSecondInstallment } from "@/lib/installments";
 import { getPrisma } from "@/lib/prisma";
 
 function projectUrl(value: string): string | null {
@@ -36,8 +37,14 @@ export async function completeLesson(formData: FormData): Promise<void> {
     const enrollment = await prisma.enrollment.findUnique({
       where: { userId_courseId: { userId: session.user.id, courseId: lesson.courseId } },
     });
-    if (enrollment?.status !== "paid" && session.user.role !== "admin") {
+    if (enrollment?.status !== "paid" && enrollment?.status !== "partial" && session.user.role !== "admin") {
       redirect(`/checkout/${lesson.course.slug}`);
+    }
+    if (enrollment?.status === "partial" && session.user.role !== "admin") {
+      const total = await prisma.lesson.count({ where: { courseId: lesson.courseId } });
+      if (lessonNeedsSecondInstallment(lesson.position, total)) {
+        redirect(`/checkout/${lesson.course.slug}?part=2`);
+      }
     }
   }
   await prisma.lessonProgress.upsert({

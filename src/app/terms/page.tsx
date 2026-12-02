@@ -29,7 +29,7 @@ export default async function TermsPage() {
           {
             heading: "Joining and payment",
             paragraphs: [
-              "Prices are shown in Egyptian pounds and can change before you join. After payment is confirmed, the course opens.",
+              "Prices are shown in Egyptian pounds and can change before you join. After payment is confirmed, the course opens. A course from 4,000 EGP can be paid in two installments, and it opens after the first.",
               "Payment is currently a manual transfer (InstaPay or Vodafone Cash). You then send the receipt on WhatsApp, and access opens after it is checked.",
             ],
           },
@@ -75,7 +75,7 @@ export default async function TermsPage() {
         {
           heading: "الاشتراك والدفع",
           paragraphs: [
-            "الأسعار المعروضة بالجنيه المصري، وممكن تتغيّر قبل اشتراكك. بعد تأكيد الدفع بيتفتح لك الكورس.",
+            "الأسعار المعروضة بالجنيه المصري، وممكن تتغيّر قبل اشتراكك. بعد تأكيد الدفع بيتفتح لك الكورس. الكورس من 4000 جنيه ينفع على قسطين، والكورس يتفتح بعد القسط الأول.",
             "الدفع حاليًا بتحويل يدوي (إنستا باي أو فودافون كاش) وبعدها بتبعت إيصال التحويل على واتساب، والتفعيل بيتم بعد المراجعة.",
           ],
         },

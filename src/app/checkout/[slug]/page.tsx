@@ -12,6 +12,7 @@ import { CONTACT, PAYMENT, whatsappLink } from "@/content/contact";
 import { courses, formatEgp, trackById } from "@/content/site";
 import { getCourse } from "@/lib/catalog";
 import { courseAllowsHall, groupSentence, requestNow } from "@/lib/meetings";
+import { installmentPlan } from "@/lib/installments";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeTrack } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -49,10 +50,17 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
   const course = localizeCourse(found, locale);
   const session = await auth();
   const track = localizeTrack(trackById(course.track), locale);
-  const price = formatEgp(course.priceEgp);
-  const receiptMessage = m.receipt.replace("{price}", price).replace("{title}", course.title);
+  const plan = installmentPlan(course.priceEgp);
+  const partTwo = search.part === "2" && plan.parts === 2;
+  const dueAmount = partTwo ? plan.second : course.priceEgp;
+  const price = formatEgp(dueAmount);
+  const fill = (template: string, amount: number, part: number, parts: number) =>
+    template.replace("{price}", formatEgp(amount)).replace("{title}", course.title).replace("{part}", String(part)).replace("{parts}", String(parts));
+  const receiptMessage = partTwo ? fill(m.receiptPart, plan.second, 2, 2) : fill(m.receipt, course.priceEgp, 1, 1);
+  const firstReceipt = plan.parts === 2 ? fill(m.receiptPart, plan.first, 1, 2) : "";
   const payNote = search.pay === "method" ? m.payNote : null;
   const nextGroup = groupSentence({ ...course, now: await requestNow(), locale });
+  const currency = messages[locale].bundles.currency;
 
   return (
     <>
@@ -64,7 +72,7 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
             ← {m.back}
           </Link>
           <h1 className="font-display mt-3 text-4xl leading-tight font-black sm:text-5xl">{m.title} {course.title}</h1>
-          <p className="mt-3 text-lg text-muted">{m.intro}</p>
+          <p className="mt-3 text-lg text-muted">{partTwo ? m.secondIntro : m.intro}</p>
           {nextGroup ? <p className="mt-4 max-w-2xl text-base leading-7 font-bold">{nextGroup}</p> : null}
           {payNote ? <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm">{payNote}</p> : null}
 
@@ -75,7 +83,7 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
                   <span className="me-3 text-accent">1</span>{m.stepTransfer}
                 </h2>
                 <p className="mt-2 text-base leading-7 text-muted">
-                  <strong className="text-foreground">{price} {messages[locale].bundles.currency}</strong> {m.transferTo}:
+                  <strong className="text-foreground">{price} {currency}</strong> {m.transferTo}:
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-line p-4">
@@ -99,6 +107,25 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
                 {session?.user ? (
                   <form action={claimManualPayment} className="mt-4 space-y-3">
                     <input type="hidden" name="slug" value={course.slug} />
+                    <input type="hidden" name="part" value={partTwo ? "2" : "1"} />
+                    {plan.parts === 2 && !partTwo ? (
+                      <fieldset className="space-y-2">
+                        <legend className="text-sm font-bold">{m.plan}</legend>
+                        <label className="flex items-center gap-2 text-sm font-bold">
+                          <input type="radio" name="plan" value="full" defaultChecked />
+                          {m.payFull} · {formatEgp(course.priceEgp)} {currency}
+                        </label>
+                        <label className="flex items-center gap-2 text-sm font-bold">
+                          <input type="radio" name="plan" value="split" />
+                          {m.paySplit} · {formatEgp(plan.first)} {currency}
+                        </label>
+                        <p className="text-sm leading-6 text-muted">
+                          {m.splitNote.replace("{first}", formatEgp(plan.first)).replace("{second}", formatEgp(plan.second))}
+                        </p>
+                      </fieldset>
+                    ) : (
+                      <input type="hidden" name="plan" value={partTwo ? "split" : "full"} />
+                    )}
                     <fieldset className="space-y-2">
                       <legend className="text-sm font-bold">{m.attendance}</legend>
                       <label className="flex items-center gap-2 text-sm font-bold">
@@ -151,6 +178,16 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
                 >
                   {m.sendReceipt}
                 </a>
+                {plan.parts === 2 && !partTwo ? (
+                  <a
+                    href={whatsappLink(firstReceipt)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ms-3 mt-4 inline-flex min-h-12 items-center rounded-full border border-[#25d366] px-6 font-bold text-white"
+                  >
+                    {m.sendFirst}
+                  </a>
+                ) : null}
               </li>
               <li className="rounded-3xl border border-line bg-surface p-6">
                 <h2 className="font-display text-2xl font-black">
@@ -178,7 +215,7 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
                   <div className="flex items-end justify-between pt-1">
                     <dt className="text-muted">{m.total}</dt>
                     <dd className="font-display text-3xl font-black">
-                      {price} <span className="text-base text-muted">{messages[locale].bundles.currency}</span>
+                      {price} <span className="text-base text-muted">{currency}</span>
                     </dd>
                   </div>
                 </dl>

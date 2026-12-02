@@ -22,6 +22,7 @@ enum PaymentStatus {
   pending
   paid
   failed
+  partial
 }
 
 enum MeetingKind {
@@ -97,9 +98,10 @@ model Enrollment {
   courseId  String
   user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  status    PaymentStatus @default(pending)
-  mode      StudyMode     @default(online)
-  createdAt DateTime      @default(now())
+  status       PaymentStatus @default(pending)
+  mode         StudyMode     @default(online)
+  balanceDueAt DateTime?
+  createdAt    DateTime      @default(now())
 
   @@unique([userId, courseId])
 }
@@ -112,6 +114,8 @@ model Payment {
   course    Course          @relation(fields: [courseId], references: [id], onDelete: Cascade)
   provider  PaymentProvider
   amountEgp Int
+  part      Int             @default(1)
+  parts     Int             @default(1)
   status    PaymentStatus   @default(pending)
   reference String?         @db.VarChar(120)
   createdAt DateTime        @default(now())

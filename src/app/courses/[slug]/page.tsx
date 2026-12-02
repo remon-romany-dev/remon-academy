@@ -18,6 +18,7 @@ import { coursePlaces } from "@/content/paths";
 import { courses, formatEgp, SITE_URL, trackById } from "@/content/site";
 import { getCatalog, getCourse } from "@/lib/catalog";
 import { groupSentence, requestNow } from "@/lib/meetings";
+import { installmentPlan } from "@/lib/installments";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeDiplomas, localizeGoals, localizeTrack, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -67,6 +68,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
     notFound();
   }
   const course = localizeCourse(found, locale);
+  const payments = installmentPlan(course.priceEgp);
   const catalog = (await getCatalog()).map((item) => localizeCourse(item, locale));
   const track = localizeTrack(trackById(course.track), locale);
   const hue = { "--h": track.hue } as CSSProperties;
@@ -208,6 +210,11 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     <span className="font-display text-3xl font-black">
                       {formatEgp(course.priceEgp)} <span className="text-base font-bold text-muted">{m.bundles.currency}</span>
                     </span>
+                    {payments.parts === 2 ? (
+                      <span className="mt-1 block max-w-xs text-sm leading-6 text-muted">
+                        {m.course.installment.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}
+                      </span>
+                    ) : null}
                   </p>
                 </div>
               </div>
@@ -303,6 +310,11 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                   <dt className="text-muted">{m.course.price}</dt>
                   <dd className="text-end font-bold">
                     {formatEgp(course.priceEgp)} {m.bundles.currency}
+                    {payments.parts === 2 ? (
+                      <span className="mt-1 block text-sm font-medium text-muted">
+                        {m.course.installment.replace("{first}", formatEgp(payments.first)).replace("{second}", formatEgp(payments.second))}
+                      </span>
+                    ) : null}
                     {course.listPriceEgp && course.listPriceEgp > course.priceEgp ? (
                       <span className="mt-1 block text-sm font-medium text-muted">
                         {m.course.listPrice} {formatEgp(course.listPriceEgp)} — {m.course.lessBy}{" "}

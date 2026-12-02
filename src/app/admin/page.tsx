@@ -33,6 +33,8 @@ function enrollmentStatusLabel(status: PaymentStatus): string {
       return "مستني الدفع";
     case "failed":
       return "الدفع مرفوض";
+    case "partial":
+      return "القسط الأول اتأكد";
     default: {
       const neverStatus: never = status;
       return neverStatus;
@@ -195,7 +197,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {payment.user.name} · {payment.course.title}
             </p>
             <p className="mt-1 text-sm text-muted">
-              {providerLabel[payment.provider]} · {payment.amountEgp.toLocaleString("en-US")} ج.م ·{" "}
+              {providerLabel[payment.provider]} · {payment.amountEgp.toLocaleString("en-US")} ج.م
+              {payment.parts > 1 ? ` · القسط ${payment.part} من ${payment.parts}` : ""} ·{" "}
               {studyModeLabel(modeByKey.get(`${payment.userId}:${payment.courseId}`) ?? "online")}
               {payment.user.phone ? ` · ${payment.user.phone}` : ""}
               {payment.reference ? ` · رقم العملية ${payment.reference}` : ""}
@@ -203,7 +206,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
             <form action={confirmManualPayment} className="mt-4 flex gap-2">
               <input type="hidden" name="paymentId" value={payment.id} />
               <button name="decision" value="paid" className="rounded-full bg-accent px-4 py-2 text-sm font-bold text-accent-ink">
-                فعّل الكورس
+                {payment.parts > 1 && payment.part === 1 ? "أكد القسط الأول" : payment.parts > 1 ? "أكد القسط التاني" : "فعّل الكورس"}
               </button>
               <button name="decision" value="failed" className="rounded-full border border-line px-4 py-2 text-sm font-bold">
                 ارفض
