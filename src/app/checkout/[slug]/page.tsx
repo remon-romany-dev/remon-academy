@@ -13,7 +13,8 @@ import { courses, formatEgp, trackById } from "@/content/site";
 import { getCourse } from "@/lib/catalog";
 import { CohortBoard } from "@/components/site/cohort-board";
 import { courseAllowsHall, courseCohort, requestNow } from "@/lib/meetings";
-import { installmentPlan } from "@/lib/installments";
+import { lockedInstallmentPlan } from "@/lib/installments";
+import { getPrisma } from "@/lib/prisma";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeTrack } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -51,7 +52,15 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
   const course = localizeCourse(found, locale);
   const session = await auth();
   const track = localizeTrack(trackById(course.track), locale);
-  const plan = installmentPlan(course.priceEgp);
+  const prisma = getPrisma();
+  const agreedFirst =
+    prisma && session?.user
+      ? await prisma.payment.findFirst({
+          where: { userId: session.user.id, course: { slug }, part: 1, parts: 2, status: { in: ["pending", "paid"] } },
+          orderBy: { createdAt: "asc" },
+        })
+      : null;
+  const plan = lockedInstallmentPlan(course.priceEgp, agreedFirst?.amountEgp);
   const partTwo = search.part === "2" && plan.parts === 2;
   const dueAmount = partTwo ? plan.second : course.priceEgp;
   const price = formatEgp(dueAmount);

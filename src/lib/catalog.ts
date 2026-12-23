@@ -1,6 +1,7 @@
 import { cacheLife, cacheTag } from "next/cache";
 import type { Course, Lesson, PrismaClient } from "@prisma/client";
 import { courses as fileCourses, tracks, type Course as PublicCourse, type TrackId } from "@/content/site";
+import { moduleDetailsFor } from "@/content/module-details";
 import { getPrisma } from "@/lib/prisma";
 
 type CourseRow = Course & { lessons: Lesson[]; _count: { enrollments: number } };
@@ -110,6 +111,7 @@ export function toPublicCourse(row: CourseRow): PublicCourse | null {
     audience: row.audience,
     outcomes: asStrings(row.outcomes),
     modules: lessons.map((lesson) => lesson.title),
+    moduleDetails: moduleDetailsFor(row.slug, "ar"),
     freeLessonEmbedUrl: bunnyEmbedUrl(freeLesson?.bunnyVideoId),
     groupStartsAt: row.groupStartsAt?.toISOString(),
     seats: row.seats ?? undefined,
@@ -141,13 +143,17 @@ export async function getCatalog(): Promise<PublicCourse[]> {
   cacheLife("minutes");
   const prisma = getPrisma();
   if (!prisma) {
-    return fileCourses;
+    return withDetails(fileCourses);
   }
   try {
-    return (await readDatabase(prisma)) ?? fileCourses;
+    return (await readDatabase(prisma)) ?? withDetails(fileCourses);
   } catch {
-    return fileCourses;
+    return withDetails(fileCourses);
   }
+}
+
+function withDetails(list: PublicCourse[]): PublicCourse[] {
+  return list.map((course) => ({ ...course, moduleDetails: moduleDetailsFor(course.slug, "ar") ?? course.moduleDetails }));
 }
 
 export async function getCourse(slug: string): Promise<PublicCourse | undefined> {

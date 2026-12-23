@@ -7,6 +7,19 @@ export type InstallmentPlan = {
   second: number;
 };
 
+/** القسط التاني يفضل على السعر اللي اتدفع عليه القسط الأول لو السعر اتغير بعدين. */
+export function lockedInstallmentPlan(priceEgp: number, firstPaidAmount?: number | null): InstallmentPlan {
+  if (firstPaidAmount != null && firstPaidAmount > 0) {
+    const agreed = firstPaidAmount * 2;
+    const plan = installmentPlan(agreed);
+    if (plan.first === firstPaidAmount) return plan;
+    const odd = installmentPlan(agreed - 1);
+    if (odd.first === firstPaidAmount) return odd;
+    return { parts: 2, first: firstPaidAmount, second: Math.max(0, priceEgp - firstPaidAmount) };
+  }
+  return installmentPlan(priceEgp);
+}
+
 export function installmentPlan(priceEgp: number): InstallmentPlan {
   if (priceEgp < INSTALLMENT_MIN_EGP) {
     return { parts: 1, first: priceEgp, second: 0 };

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { SITE_NAME } from "@/content/site";
 import { courseAllowsHall, formatCairo, studyMode, studyModeLabel } from "@/lib/meetings";
-import { INSTALLMENT_DAYS, installmentPlan } from "@/lib/installments";
+import { INSTALLMENT_DAYS, installmentPlan, lockedInstallmentPlan } from "@/lib/installments";
 import { requireAdmin } from "@/lib/guards";
 import { sendMail } from "@/lib/mail";
 import { notifyOwner } from "@/lib/notify";
@@ -68,7 +68,16 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
       redirect(`/checkout/${slug}`);
     }
   }
-  const amountEgp = parts === 2 ? (part === 1 ? plan.first : plan.second) : course.priceEgp;
+  let amountEgp = parts === 2 ? (part === 1 ? plan.first : plan.second) : course.priceEgp;
+  if (part === 2) {
+    const agreed = await prisma.payment.findFirst({
+      where: { userId: session.user.id, courseId: course.id, part: 1, parts: 2, status: { in: ["pending", "paid"] } },
+      orderBy: { createdAt: "asc" },
+    });
+    if (agreed) {
+      amountEgp = lockedInstallmentPlan(course.priceEgp, agreed.amountEgp).second;
+    }
+  }
   const pending = await prisma.payment.findFirst({
     where: { userId: session.user.id, courseId: course.id, part, status: "pending" },
   });
@@ -240,7 +249,11 @@ export async function confirmManualPayment(formData: FormData): Promise<void> {
     const paid = await prisma.payment.findUnique({ where: { id: payment.id }, include: { user: true, course: true } });
     if (paid) {
       const origin = process.env["AUTH_URL"] ?? "https://courses.remonromany.com";
-      const plan = installmentPlan(paid.course.priceEgp);
+      const firstPayment = await prisma.payment.findFirst({
+        where: { userId: paid.userId, courseId: paid.courseId, part: 1, parts: 2, status: { in: ["pending", "paid"] } },
+        orderBy: { createdAt: "asc" },
+      });
+      const plan = lockedInstallmentPlan(paid.course.priceEgp, firstPayment?.amountEgp);
       const opened = fullyPaid
         ? `كورس ${paid.course.title} اتفتح كامل في حسابك، والشهادة متاحة بعد المنهج والمشروع:\n${origin}/learn/${paid.course.slug}`
         : firstPaid

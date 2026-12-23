@@ -1,4 +1,5 @@
 import { courseEn } from "@/content/en-courses";
+import { moduleDetailsFor } from "@/content/module-details";
 import { instructors, type Instructor } from "@/content/instructors";
 import { diplomas, goals, type Diploma, type Goal } from "@/content/paths";
 import { tracks, type Course, type Track, type TrackId } from "@/content/site";
@@ -83,6 +84,7 @@ export function localizeCourse(course: Course, locale: Locale): Course {
     audience: copy.audience,
     outcomes: copy.outcomes.length === course.outcomes.length ? copy.outcomes : course.outcomes,
     modules: copy.modules.length === course.modules.length ? copy.modules : course.modules,
+    moduleDetails: moduleDetailsFor(course.slug, "en") ?? course.moduleDetails,
     attendance,
   };
 }

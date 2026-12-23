@@ -262,17 +262,53 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 {course.modules.map((item, index) => (
                   <li
                     key={item}
-                    className={`flex items-center gap-4 rounded-2xl border bg-surface p-4 pe-6 ${index === cohort.moduleIndex ? "border-[var(--tc-line)]" : "border-line"}`}
+                    className={`flex items-start gap-4 rounded-2xl border bg-surface p-4 pe-6 ${index === cohort.moduleIndex ? "border-[var(--tc-line)]" : "border-line"}`}
                   >
                     <span className="font-display flex size-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tc-soft)] text-xl font-black text-[var(--tc)]">
                       {index + 1}
                     </span>
-                    <span className="text-lg font-bold">{item}</span>
-                    {index < cohort.moduleIndex ? (
-                      <span className="ms-auto shrink-0 text-sm font-bold text-muted">{m.cohort.doneModule}</span>
-                    ) : index === cohort.moduleIndex ? (
-                      <span className="ms-auto shrink-0 rounded-full bg-[var(--tc-soft)] px-3 py-1 text-sm font-bold text-[var(--tc)]">{m.cohort.nowModule}</span>
-                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="text-lg font-bold">{item}</span>
+                        {index < cohort.moduleIndex ? (
+                          <span className="ms-auto shrink-0 text-sm font-bold text-muted">{m.cohort.doneModule}</span>
+                        ) : index === cohort.moduleIndex ? (
+                          <span className="ms-auto shrink-0 rounded-full bg-[var(--tc-soft)] px-3 py-1 text-sm font-bold text-[var(--tc)]">{m.cohort.nowModule}</span>
+                        ) : null}
+                      </div>
+                      {course.moduleDetails?.[index] ? (
+                        <div className="mt-4 space-y-3 text-sm leading-7">
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-xl bg-background/60 px-4 py-3">
+                              <p className="font-bold">{locale === "ar" ? "هتتعلم" : "You will learn"}</p>
+                              <ul className="mt-2 space-y-1 text-muted">
+                                {course.moduleDetails[index].learn.map((line) => (
+                                  <li key={line} className="flex gap-2">
+                                    <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[var(--tc)]" />
+                                    <span>{line}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                            <div className="rounded-xl bg-background/60 px-4 py-3">
+                              <p className="font-bold">{locale === "ar" ? "هتبني" : "You will build"}</p>
+                              <ul className="mt-2 space-y-1 text-muted">
+                                {course.moduleDetails[index].build.map((line) => (
+                                  <li key={line} className="flex gap-2">
+                                    <span aria-hidden className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[var(--tc)]" />
+                                    <span>{line}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          </div>
+                          <p className="rounded-xl border border-line px-4 py-3 text-muted">
+                            <span className="font-bold text-foreground">{locale === "ar" ? "النتيجة: " : "Outcome: "}</span>
+                            {course.moduleDetails[index].result}
+                          </p>
+                        </div>
+                      ) : null}
+                    </div>
                   </li>
                 ))}
               </ol>

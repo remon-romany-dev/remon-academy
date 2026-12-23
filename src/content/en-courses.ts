@@ -4,6 +4,7 @@ export type CourseEnglish = {
   audience: string;
   outcomes: string[];
   modules: string[];
+  moduleDetails?: { learn: string[]; build: string[]; result: string }[];
 };
 
 export const courseEn: Record<string, CourseEnglish> = {
@@ -133,22 +134,71 @@ export const courseEn: Record<string, CourseEnglish> = {
   },
   "data-bi": {
     title: "Data Analysis",
-    summary: "Turn raw numbers into reports and dashboards that support decisions, using Excel, SQL, and Power BI.",
+    summary: "Turn raw numbers into reports and dashboards that support decisions, using Excel, SQL, Power BI, and Python.",
     audience: "Suitable for beginners, and for people who work with numbers and reports.",
     outcomes: [
-      "Clean data and analyze it in Excel",
-      "Query databases with SQL",
-      "Build an interactive dashboard in Power BI",
-      "Tell a story from the numbers for your manager",
+      "Plan the analysis and clean data with Excel and Power Query",
+      "Query data with SQL and write analytical queries",
+      "Build a data model and a dashboard in Power BI",
+      "Analyze and automate reports with Python",
+      "Deliver a final project and put it in a portfolio",
     ],
     modules: [
-      "Excel from the basics to an advanced level",
-      "Cleaning and preparing data",
-      "SQL and databases",
-      "Power BI and dashboards",
+      "Excel from the basics to an advanced level, with AI",
+      "Cleaning data and Power Query",
+      "SQL, CTEs, and window functions",
+      "Power BI, star schema, and DAX",
       "Data visualization",
       "Telling the story from the numbers",
-      "The final project",
+      "Python and pandas for analysis",
+      "The final project and the portfolio",
+    ],
+    moduleDetails: [
+      {
+        learn: [
+          "Turning a business question into an analysis plan",
+          "Formulas, lookups, and PivotTables",
+          "KPI metrics and descriptive statistics",
+          "Using AI as an assistant and checking its output before delivery",
+        ],
+        build: ["A monthly sales report", "An attendance dashboard", "An inventory follow-up"],
+        result: "Turn a business request into an analysis plan and deliver an Excel dashboard that refreshes.",
+      },
+      {
+        learn: ["Cleaning missing and duplicate values", "Power Query", "Combining data sources", "Reconciling the numbers"],
+        build: ["A clean sales file", "A marketing-campaign report", "A ready attendance file"],
+        result: "Prepare data from more than one source so it is ready to analyze.",
+      },
+      {
+        learn: ["SELECT and JOIN", "CTEs and subqueries", "Window functions", "Cohort and funnel analysis"],
+        build: ["A sales review from a database", "A repeat-order analysis", "A subscription report"],
+        result: "Answer a question from a database without breaking the numbers.",
+      },
+      {
+        learn: ["Star schema", "DAX measures", "Time intelligence", "Publishing a report and row-level access"],
+        build: ["A sales dashboard", "A budget report", "An HR report"],
+        result: "Build a data model and a dashboard that can be filtered and published.",
+      },
+      {
+        learn: ["Choosing the right chart", "Comparison over time", "Reading a trend", "Avoiding a misleading chart"],
+        build: ["A KPI board", "A branch comparison"],
+        result: "Choose the chart that makes the decision clear.",
+      },
+      {
+        learn: ["Ordering the story", "The manager's message", "The recommendation", "Explaining the number in a meeting"],
+        build: ["A short brief for a manager", "A decision summary"],
+        result: "Explain the number and the decision that follows it.",
+      },
+      {
+        learn: ["Python and pandas", "Exploring data", "A/B testing", "Automating an Excel report"],
+        build: ["Cleaning a file with pandas", "A repeating Excel report", "Comparing two campaigns"],
+        result: "Analyze a large file and automate the report.",
+      },
+      {
+        learn: ["An end-to-end project", "Explaining the project", "The portfolio", "Writing the project on a CV"],
+        build: ["A complete analysis project", "A portfolio file", "A presentation of the project"],
+        result: "Deliver a final project and put it in the portfolio and on the certificate.",
+      },
     ],
   },
   "data-science": {
