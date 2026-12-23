@@ -179,8 +179,125 @@ export function visibleSessions(input: {
   return [...unique.values()].sort((a, b) => a.getTime() - b.getTime()).slice(0, limit);
 }
 
+const DAY_MS = 24 * 60 * 60 * 1000;
+const SESSION_HOURS = 3;
+const INTAKE_EVERY_SESSIONS = 4;
+export const DEFAULT_COHORT_SEATS = 12;
+
+export type Cohort = {
+  startedAt: Date;
+  endsAt: Date;
+  nextSession: Date;
+  nextCohortAt: Date;
+  sessionNumber: number;
+  sessionCount: number;
+  moduleIndex: number;
+  seats: number;
+  seatsLeft: number;
+  sessions: Date[];
+};
+
+function cohortPhase(slug: string): number {
+  let hash = 0;
+  for (let index = 0; index < slug.length; index += 1) {
+    hash = (hash * 31 + slug.charCodeAt(index)) >>> 0;
+  }
+  return hash % INTAKE_EVERY_SESSIONS;
+}
+
+function trackTimeline(track: TrackId, from: Date, to: Date): Date[] {
+  const slots = trackSlots[track] ?? trackSlots.programming;
+  const origin = cairoDay(from);
+  let cursor = atCairo(origin.year, origin.month, origin.day, 12, 0);
+  const found: Date[] = [];
+  while (cursor.getTime() <= to.getTime()) {
+    const day = cairoDay(cursor);
+    for (const slot of slots) {
+      if (slot.weekday !== day.weekday) continue;
+      found.push(atCairo(day.year, day.month, day.day, slot.hour, slot.minute));
+    }
+    cursor = new Date(cursor.getTime() + DAY_MS);
+  }
+  return found.sort((a, b) => a.getTime() - b.getTime());
+}
+
+export function formatCairoDay(date: Date, locale: Locale = "ar"): string {
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+    timeZone: "Africa/Cairo",
+    day: "numeric",
+    month: "long",
+  }).format(date);
+}
+
+/** دفعة شغالة دلوقتي، محسوبة من مواعيد المسار. لو الإدارة ثبّتت بداية، الدفعة تمشي منها. */
+export function courseCohort(input: {
+  slug: string;
+  track: TrackId;
+  hours: number;
+  modules?: number;
+  groupStartsAt?: string;
+  seats?: number;
+  seatsTaken?: number;
+  now: Date;
+}): Cohort {
+  const sessionCount = Math.max(4, Math.ceil(Math.max(input.hours, 1) / SESSION_HOURS));
+  const modules = Math.max(1, input.modules ?? sessionCount);
+  const span = (sessionCount + INTAKE_EVERY_SESSIONS * 3) * 4 * DAY_MS;
+  const epoch = new Date("2024-01-06T00:00:00+02:00");
+  const weeksBack = Math.floor((input.now.getTime() - span - epoch.getTime()) / (7 * DAY_MS));
+  const anchored = new Date(epoch.getTime() + Math.max(0, weeksBack - (weeksBack % 2)) * 7 * DAY_MS);
+  const timeline = trackTimeline(input.track, anchored, new Date(input.now.getTime() + span));
+  const anchorWeek = Math.round((anchored.getTime() - epoch.getTime()) / (7 * DAY_MS));
+  const phase = cohortPhase(input.slug);
+  const starts = timeline.filter((_, index) => (anchorWeek * 2 + index) % INTAKE_EVERY_SESSIONS === phase);
+  const pinned = input.groupStartsAt ? new Date(input.groupStartsAt) : null;
+  let startIndex = 0;
+  for (let index = 0; index < starts.length; index += 1) {
+    if (starts[index].getTime() <= input.now.getTime()) {
+      startIndex = index;
+    }
+  }
+  let startedAt = starts[startIndex] ?? timeline[0] ?? input.now;
+  if (pinned && !Number.isNaN(pinned.getTime())) {
+    const pinnedStart = timeline.find((date) => date.getTime() >= pinned.getTime()) ?? pinned;
+    const endOfPinned = pinnedStart.getTime() + Math.ceil(sessionCount / 2) * 7 * DAY_MS;
+    if (pinnedStart.getTime() <= input.now.getTime() && endOfPinned > input.now.getTime()) {
+      startedAt = pinnedStart;
+    }
+  }
+  const startAt = timeline.findIndex((date) => date.getTime() === startedAt.getTime());
+  const sessions = timeline.slice(Math.max(0, startAt), Math.max(0, startAt) + sessionCount);
+  const endsAt = sessions[sessions.length - 1] ?? startedAt;
+  const upcomingIndex = sessions.findIndex((date) => date.getTime() + JOIN_WINDOW_MS >= input.now.getTime());
+  const sessionIndex = upcomingIndex === -1 ? sessions.length - 1 : upcomingIndex;
+  const nextSession = sessions[sessionIndex] ?? startedAt;
+  const nextCohortAt =
+    pinned && !Number.isNaN(pinned.getTime()) && pinned.getTime() > input.now.getTime()
+      ? (timeline.find((date) => date.getTime() >= pinned.getTime()) ?? pinned)
+      : (starts.find((date) => date.getTime() > startedAt.getTime() && date.getTime() > input.now.getTime()) ??
+        timeline.find((date) => date.getTime() > endsAt.getTime()) ??
+        endsAt);
+  const seats = input.seats ?? DEFAULT_COHORT_SEATS;
+  const seatsLeft = Math.max(0, seats - (input.seatsTaken ?? 0));
+  const moduleIndex = Math.min(modules - 1, Math.floor((sessionIndex * modules) / sessionCount));
+  return {
+    startedAt,
+    endsAt,
+    nextSession,
+    nextCohortAt,
+    sessionNumber: sessionIndex + 1,
+    sessionCount,
+    moduleIndex,
+    seats,
+    seatsLeft,
+    sessions,
+  };
+}
+
 export function groupSentence(input: {
   track: TrackId;
+  slug?: string;
+  hours?: number;
   groupStartsAt?: string;
   attendance: string;
   seats?: number;
@@ -189,6 +306,31 @@ export function groupSentence(input: {
   locale?: Locale;
 }): string | null {
   const locale = input.locale ?? "ar";
+  if (input.slug && input.hours) {
+    const cohort = courseCohort({
+      slug: input.slug,
+      track: input.track,
+      hours: input.hours,
+      groupStartsAt: input.groupStartsAt,
+      seats: input.seats,
+      seatsTaken: input.seatsTaken,
+      now: input.now,
+    });
+    const next = formatCairo(cohort.nextSession, locale);
+    const started = formatCairoDay(cohort.startedAt, locale);
+    const nextCohort = formatCairoDay(cohort.nextCohortAt, locale);
+    const seats =
+      cohort.seatsLeft === 0
+        ? locale === "ar"
+          ? "المقاعد اكتملت"
+          : "Seats are full"
+        : locale === "ar"
+          ? `فاضل ${cohort.seatsLeft} من ${cohort.seats} مقعد`
+          : `${cohort.seatsLeft} of ${cohort.seats} seats left`;
+    return locale === "ar"
+      ? `الدفعة شغالة من ${started}. الحصة الجاية ${next}. الدفعة الجاية تبدأ ${nextCohort}. ${seats}.`
+      : `The current batch has been running since ${started}. Next class ${next}. The next batch starts ${nextCohort}. ${seats}.`;
+  }
   const dates = visibleSessions(input);
   if (dates.length === 0) {
     return null;

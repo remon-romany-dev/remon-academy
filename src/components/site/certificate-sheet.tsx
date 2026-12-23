@@ -27,6 +27,14 @@ export async function CertificateSheet({ certificate, locale = "ar" }: { certifi
           </>
         )}
       </p>
+      {certificate.projectUrl ? (
+        <div className="mx-auto mt-6 max-w-lg rounded-2xl border border-line px-5 py-4">
+          <p className="text-sm font-bold">{english ? "Final project" : "المشروع النهائي"}</p>
+          <a href={certificate.projectUrl} target="_blank" rel="noopener noreferrer" className="mt-2 block break-all font-bold text-accent" dir="ltr">
+            {certificate.projectUrl}
+          </a>
+        </div>
+      ) : null}
       <p className="mt-3 text-sm text-muted">{formatCertificateDate(certificate.issuedAt, locale)}</p>
       <p className="mt-8 text-sm font-bold">{english ? "Verification number" : "رقم التحقق"}</p>
       <p className="mt-1 font-mono text-xl font-bold text-accent" dir="ltr">
@@ -35,7 +43,7 @@ export async function CertificateSheet({ certificate, locale = "ar" }: { certifi
       <p className="mt-2 text-sm text-muted" dir="ltr">
         {SITE_URL}/verify/{certificate.code}
       </p>
-      <p className="mt-8 text-sm text-muted">{english ? "Remon Romany · founder" : "ريمون رومانى · المدرّب"}</p>
+      <p className="mt-8 text-sm text-muted">{english ? "Remon Romany · founder" : "ريمون رومانى · مؤسس الأكاديمية"}</p>
     </article>
   );
 }

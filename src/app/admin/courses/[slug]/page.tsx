@@ -38,7 +38,7 @@ export default async function EditCoursePage({
       lessons: { orderBy: { position: "asc" } },
       meetings: { orderBy: { startsAt: "asc" }, include: { attendance: true } },
       enrollments: { where: { status: { in: ["paid", "partial"] } }, include: { user: true }, orderBy: { createdAt: "asc" } },
-      _count: { select: { enrollments: { where: { status: { in: ["paid", "pending"] } } } } },
+      _count: { select: { enrollments: { where: { status: { in: ["paid", "partial", "pending"] } } } } },
     },
   });
   if (!course) {
@@ -85,7 +85,7 @@ export default async function EditCoursePage({
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-bold">
-            بداية المجموعة الجاية
+            بداية الدفعة
             <input
               name="groupStartsAt"
               type="datetime-local"
@@ -100,13 +100,15 @@ export default async function EditCoursePage({
         </div>
         <p className="text-sm leading-6 text-muted">
           {groupSentence({
+            slug: course.slug,
+            hours: course.hours,
             track: course.track as TrackId,
             groupStartsAt: course.groupStartsAt?.toISOString(),
             attendance: course.attendance,
             seats: course.seats ?? undefined,
             seatsTaken: course._count.enrollments,
             now: await requestNow(),
-          }) ?? "المواعيد الجاية بتتحسب لوحدها، واللي يعدّي بيختفي."}
+          }) ?? "مواعيد الدفعة بتتحسب لوحدها من مواعيد المسار."}
         </p>
         <label className="flex items-center gap-2 text-sm font-bold">
           <input type="checkbox" name="published" defaultChecked={course.published} />
@@ -165,9 +167,9 @@ export default async function EditCoursePage({
       </form>
 
       <h2 className="font-display mt-12 text-2xl font-black">الحصص</h2>
-      <p className="mt-2 text-sm leading-6 text-muted">حصة أونلاين برابط Google Meet، أو حصة في القاعة. الحضور يتعلم على الطلاب المفتوح لهم الكورس.</p>
+      <p className="mt-2 text-sm leading-6 text-muted">مواعيد الدفعة بتظهر للطالب من مواعيد المسار. لو حطيت حصة هنا برابط Google Meet أو مكان القاعة، الحصة دي تظهر له بدل الموعد المحسوب. الحضور يتعلم على الطلاب المفتوح لهم الكورس.</p>
       <ul className="mt-4 space-y-4">
-        {course.meetings.length === 0 ? <li className="text-sm text-muted">لسه مفيش حصص.</li> : null}
+        {course.meetings.length === 0 ? <li className="text-sm text-muted">مواعيد الدفعة محسوبة من مواعيد المسار. ضيف رابط Google Meet أو مكان القاعة عشان الطالب يدخل الحصة.</li> : null}
         {course.meetings.map((meeting) => {
           const roster = course.enrollments.filter((enrollment) => enrollment.mode === meeting.kind);
           const presentIds = new Set(meeting.attendance.filter((row) => row.present).map((row) => row.userId));

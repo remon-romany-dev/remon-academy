@@ -11,7 +11,8 @@ import { auth } from "@/auth";
 import { CONTACT, PAYMENT, whatsappLink } from "@/content/contact";
 import { courses, formatEgp, trackById } from "@/content/site";
 import { getCourse } from "@/lib/catalog";
-import { courseAllowsHall, groupSentence, requestNow } from "@/lib/meetings";
+import { CohortBoard } from "@/components/site/cohort-board";
+import { courseAllowsHall, courseCohort, requestNow } from "@/lib/meetings";
 import { installmentPlan } from "@/lib/installments";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeTrack } from "@/i18n/localize";
@@ -59,7 +60,16 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
   const receiptMessage = partTwo ? fill(m.receiptPart, plan.second, 2, 2) : fill(m.receipt, course.priceEgp, 1, 1);
   const firstReceipt = plan.parts === 2 ? fill(m.receiptPart, plan.first, 1, 2) : "";
   const payNote = search.pay === "method" ? m.payNote : null;
-  const nextGroup = groupSentence({ ...course, now: await requestNow(), locale });
+  const cohort = courseCohort({
+    slug: course.slug,
+    track: course.track,
+    hours: course.hours,
+    modules: course.modules.length,
+    groupStartsAt: course.groupStartsAt,
+    seats: course.seats,
+    seatsTaken: course.seatsTaken,
+    now: await requestNow(),
+  });
   const currency = messages[locale].bundles.currency;
 
   return (
@@ -73,7 +83,7 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
           </Link>
           <h1 className="font-display mt-3 text-4xl leading-tight font-black sm:text-5xl">{m.title} {course.title}</h1>
           <p className="mt-3 text-lg text-muted">{partTwo ? m.secondIntro : m.intro}</p>
-          {nextGroup ? <p className="mt-4 max-w-2xl text-base leading-7 font-bold">{nextGroup}</p> : null}
+          <CohortBoard cohort={cohort} locale={locale} attendance={course.attendance} />
           {payNote ? <p className="mt-4 rounded-2xl border border-line bg-surface p-4 text-sm">{payNote}</p> : null}
 
           <div className="mt-10 grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">

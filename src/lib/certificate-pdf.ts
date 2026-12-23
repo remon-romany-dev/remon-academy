@@ -25,7 +25,13 @@ function certificateSvg(certificate: IssuedCertificate, locale: Locale): string 
   const line2 = english ? "completed the course" : "أتمّ كورس";
   const line3 = english ? "and submitted the final project." : "وسلّم المشروع النهائي.";
   const number = english ? "Verification number" : "رقم التحقق";
-  const signer = english ? "Remon Romany · founder" : "ريمون رومانى · المدرّب";
+  const signer = english ? "Remon Romany · founder" : "ريمون رومانى · مؤسس الأكاديمية";
+  const projectLabel = english ? "Final project" : "المشروع النهائي";
+  const project = certificate.projectUrl
+    ? certificate.projectUrl.length > 72
+      ? `${certificate.projectUrl.slice(0, 69)}...`
+      : certificate.projectUrl
+    : "";
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1190" height="1684" viewBox="0 0 595 842">
   <rect width="595" height="842" fill="#101612"/>
@@ -42,7 +48,9 @@ function certificateSvg(certificate: IssuedCertificate, locale: Locale): string 
   <text x="297" y="400" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="18" fill="#d5ddd4">${line2}</text>
   <text x="297" y="450" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="26" font-weight="700" fill="#f4f7f2">${xml(certificate.courseTitle)}</text>
   <text x="297" y="500" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="18" fill="#d5ddd4">${line3}</text>
-  <text x="297" y="560" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="16" fill="#d5ddd4">${xml(issued)}</text>
+  ${project ? `<text x="297" y="536" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="16" font-weight="700" fill="#f4f7f2">${projectLabel}</text>
+  <text x="297" y="560" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="12" fill="#c6ef4a">${xml(project)}</text>` : ""}
+  <text x="297" y="592" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="16" fill="#d5ddd4">${xml(issued)}</text>
   <text x="297" y="640" text-anchor="middle" direction="${direction}" font-family="IBM Plex Sans Arabic" font-size="16" font-weight="700" fill="#f4f7f2">${number}</text>
   <text x="297" y="674" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="22" font-weight="700" fill="#c6ef4a">${xml(certificate.code)}</text>
   <text x="297" y="710" text-anchor="middle" font-family="IBM Plex Sans Arabic" font-size="12" fill="#d5ddd4">${xml(verify)}</text>

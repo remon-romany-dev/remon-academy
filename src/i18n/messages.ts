@@ -150,6 +150,27 @@ export type Messages = {
   verify: { eyebrow: string; title: string; body: string; code: string; submit: string; bad: string };
   missing: { title: string; body: string; home: string; courses: string };
   player: string;
+  cohort: {
+    running: string;
+    started: string;
+    nextClass: string;
+    ends: string;
+    nextBatch: string;
+    seats: string;
+    seatsFull: string;
+    progress: string;
+    nowModule: string;
+    doneModule: string;
+    liveTitle: string;
+    liveBody: string;
+    recording: string;
+    mentorTitle: string;
+    mentorBody: string;
+    mentorAsk: string;
+    mentorMessage: string;
+    certificateTitle: string;
+    certificateBody: string;
+  };
   account: { next: string; join: string; syllabus: string; preview: string };
 };
 
@@ -162,7 +183,7 @@ const ar: Messages = {
     kicker: "كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وIT",
     line1: "اتعلّم مهارة",
     line2: "تشتغل بيها.",
-    body: "الحضور أونلاين على Google Meet أو في القاعة، والفيديو المسجّل يتفتح في حسابك لما يتترفع. كل مسار ليه مدرّبه.",
+    body: "الحضور أونلاين على Google Meet أو في القاعة مع الدفعة الشغالة، وكل حصة بتتسجل والتسجيل يتفتح في حسابك بعدها. كل مسار ليه مدرّبه.",
     pills: ["أونلاين على Meet", "أو في القاعة", "لو مش عاجبك مفيش التزام", "شهادة إتمام"],
     path: "اختار مسارك",
     courses: "شوف الكورسات",
@@ -185,9 +206,9 @@ const ar: Messages = {
   how: { eyebrow: "إزاي بتشتغل", title: "من المنهج لحد الشهادة في 4 خطوات" },
   steps: [
     { title: "اختار مسارك", text: "برمجة، تصميم، تسويق، ذكاء اصطناعي أو بيانات. مش عارف تبدأ منين؟ كل كورس ليه صفحة بتقولك مناسب لمين." },
-    { title: "شوف المنهج", text: "المنهج ظاهر قبل الدفع. الحصة أونلاين على Google Meet أو في القاعة، والفيديو المسجّل يتضاف لما يتسجل." },
+    { title: "شوف المنهج", text: "المنهج ظاهر قبل الدفع. الحصة مباشرة مع الدفعة على Google Meet أو في القاعة، وتسجيل الحصة يتضاف بعدها." },
     { title: "ادفع وادخل الكورس", text: "بعد الدفع تختار أونلاين على Google Meet أو حضور القاعة، والكورس يتفتح في حسابك." },
-    { title: "خد شهادتك", text: "كمّل الدروس واعمل مشروعك، واستلم شهادة PDF برقم تحقق يتراجع من بره. في كل كورس للكبار، لحد 5 بياخدوا مكالمة واحدة لمراجعة الـ CV." },
+    { title: "خد شهادتك", text: "كمّل الدروس واعمل مشروعك، واستلم شهادة PDF فيها رابط المشروع ورقم تحقق يتراجع من بره. في كل كورس للكبار، لحد 5 بياخدوا مكالمة واحدة لمراجعة الـ CV." },
   ],
   team: {
     eyebrow: "المدرّبون",
@@ -200,16 +221,16 @@ const ar: Messages = {
     title: "اللي بيسألوه قبل ما يبدأوا",
     body: "لو سؤالك مش هنا، هتلاقي إجابته في صفحة الكورس نفسه.",
     items: [
-      { q: "الفيديوهات متسجلة؟", a: "لسه. المنهج ظاهر دلوقتي، والحصة أونلاين على Google Meet أو في القاعة. لما الفيديو يتسجل هيظهر في حسابك." },
-      { q: "أتعلم أونلاين ولا في القاعة؟", a: "وقت التسجيل بتختار أونلاين، فتلاقي حصص Google Meet في حسابك، أو حضوري لو الكورس مكتوب عليه قاعة. المعاد اللي يعدّي بيختفي، والجاي يظهر لوحده." },
+      { q: "الفيديوهات متسجلة؟", a: "أيوه. الحصة مباشرة مع الدفعة على Google Meet أو في القاعة، وكل حصة بتتسجل والتسجيل يظهر في الدرس بعدها." },
+      { q: "أتعلم أونلاين ولا في القاعة؟", a: "وقت التسجيل بتختار أونلاين، فتلاقي حصص الدفعة الشغالة في حسابك، أو حضوري لو الكورس مكتوب عليه قاعة. الحصة الجاية بتظهر لوحدها." },
       { q: "لو أنا مبتدئ تمامًا أقدر أبدأ؟", a: "أيوه. كورسات التأسيس مش طالبة خلفية. الكورس المتقدم مكتوب عليه المستوى المطلوب." },
-      { q: "هلاقي الدروس بعد ما أخلص؟", a: "المنهج يفضل في حسابك. لما الفيديو يتسجل هتقدر ترجعله." },
-      { q: "هاخد شهادة؟", a: "أيوه. بعد ما تكمّل الدروس وتسلّم المشروع، الشهادة بتنزل PDF وفيها رقم تحقق." },
+      { q: "هلاقي الدروس بعد ما أخلص؟", a: "المنهج وتسجيلات الحصص يفضلوا في حسابك بعد ما تخلص." },
+      { q: "هاخد شهادة؟", a: "أيوه. بعد ما تكمّل الدروس وتسلّم المشروع، الشهادة بتنزل PDF وفيها رابط المشروع ورقم تحقق." },
       { q: "الدفع بيتم إزاي؟", a: "إنستا باي على 01270146047، أو فودافون كاش على 01065344806. بعد مراجعة التحويل الكورس يتفتح في حسابك. الكورس من 4000 جنيه ينفع يتقسم قسطين: يتفتح بعد القسط الأول، والشهادة وآخر الدروس بعد التاني خلال 30 يوم." },
       { q: "فيه مساعدة في الـ CV بعد الكورس؟", a: "أي حد يخلّص يلاقي خطوات يحط بيها المشروع على الـ CV. وفي كل كورس للكبار، ريمون بيأكد لحد 5 مقاعد لمكالمة واحدة حوالي 45 دقيقة: مراجعة الـ CV والبورتفوليو وفين التقديم. المكالمة خلال أسبوعين من تأكيد المقعد، والتعيين قرار الشركة. كورسات الأطفال مش داخلة." },
     ],
   },
-  final: { title: "احضر أونلاين أو في القاعة.", body: "المنهج ظاهر قبل الدفع. الحصة على Google Meet أو في القاعة، والفيديو المسجّل يتضاف لما يتسجل.", cta: "شوف الكورسات" },
+  final: { title: "احضر أونلاين أو في القاعة.", body: "المنهج ظاهر قبل الدفع. الحصة مباشرة مع الدفعة على Google Meet أو في القاعة، وتسجيل الحصة يتضاف بعدها.", cta: "شوف الكورسات" },
   footer: {
     blurb: "كورسات برمجة وتصميم وتسويق وذكاء اصطناعي وبيانات، أونلاين على Google Meet أو في القاعة.",
     tracks: "المسارات",
@@ -407,7 +428,28 @@ const ar: Messages = {
     home: "الرئيسية",
     courses: "شوف الكورسات",
   },
-  player: "الفيديو المسجّل لسه مش متترفع. الحصة دلوقتي أونلاين على Google Meet أو في القاعة، ولما يتسجل الفيديو هيظهر هنا.",
+  player: "الحصة المباشرة شغالة مع الدفعة على Google Meet أو في القاعة. تسجيل الحصة بيتحط هنا بعد ما الحصة تخلص.",
+  cohort: {
+    running: "الدفعة شغالة دلوقتي",
+    started: "بدأت",
+    nextClass: "الحصة الجاية",
+    ends: "آخر حصة في الدفعة",
+    nextBatch: "الدفعة الجاية تبدأ",
+    seats: "فاضل {left} من {seats} مقعد",
+    seatsFull: "المقاعد اكتملت",
+    progress: "الحصة {current} من {total}",
+    nowModule: "الدفعة هنا",
+    doneModule: "اتعملت",
+    liveTitle: "الحصة المباشرة",
+    liveBody: "الدفعة ماشية. الحصة الجاية {when} على Google Meet أو في القاعة.",
+    recording: "كل حصة بتتسجل، والتسجيل بيظهر في الدرس بعد ما الحصة تخلص.",
+    mentorTitle: "متابعة المدرّب طول الدفعة",
+    mentorBody: "{name} مع الدفعة من أول حصة لآخر حصة. تسأل عن الدرس والمشروع أثناء الكورس، مش بس في الآخر.",
+    mentorAsk: "اسأل المدرّب على واتساب",
+    mentorMessage: "أهلاً، أنا في دفعة {title} وعايز أسأل المدرّب.",
+    certificateTitle: "شهادة الأكاديمية والمشروع",
+    certificateBody: "أي حد يخلّص الدروس ويسلّم المشروع ياخد شهادة إتمام من أكاديمية ريمون. الشهادة فيها رابط المشروع النهائي ورقم تحقق يتراجع من بره.",
+  },
   account: { next: "الحصة الجاية", join: "ادخل الحصة", syllabus: "كمّل المنهج", preview: "شوف المنهج" },
 };
 
@@ -420,7 +462,7 @@ const en: Messages = {
     kicker: "Programming, design, marketing, AI, and IT courses",
     line1: "Learn a skill",
     line2: "you can work with.",
-    body: "Classes are on Google Meet or in the hall. A recording appears in your account after it is uploaded. Each track has its own instructor.",
+    body: "Classes run live with the current batch on Google Meet or in the hall, and each class recording opens in your account afterward. Each track has its own instructor.",
     pills: ["Online on Meet", "Or in the hall", "No commitment before you decide", "Completion certificate"],
     path: "Choose a path",
     courses: "See courses",
@@ -443,9 +485,9 @@ const en: Messages = {
   how: { eyebrow: "How it works", title: "From the syllabus to the certificate in 4 steps" },
   steps: [
     { title: "Choose a path", text: "Programming, design, marketing, AI, or data. Each course page says who it is for." },
-    { title: "Read the syllabus", text: "The syllabus is visible before you pay. Class is on Google Meet or in the hall. A recording is added when it exists." },
+    { title: "Read the syllabus", text: "The syllabus is visible before you pay. Class is live with the batch on Google Meet or in the hall, and the class recording is added afterward." },
     { title: "Pay and join", text: "After payment you choose Google Meet or the hall, and the course opens in your account." },
-    { title: "Get your certificate", text: "Finish the lessons, submit the project, and download a PDF with a public verification number. In each adult course, up to 5 people get one CV review call." },
+    { title: "Get your certificate", text: "Finish the lessons, submit the project, and download a PDF with the project link and a public verification number. In each adult course, up to 5 people get one CV review call." },
   ],
   team: {
     eyebrow: "Instructors",
@@ -458,18 +500,18 @@ const en: Messages = {
     title: "What people ask before they start",
     body: "If your question is not here, the course page answers it.",
     items: [
-      { q: "Are the lessons recorded?", a: "Not yet. The syllabus is visible now, and class is on Google Meet or in the hall. A recording shows in your account when it is uploaded." },
-      { q: "Online or in the hall?", a: "At checkout you choose online and get Google Meet sessions in your account, or the hall when the course offers it. A time that has passed disappears, and the next ones stay." },
+      { q: "Are the lessons recorded?", a: "Yes. Class is live with the batch on Google Meet or in the hall. Every class is recorded, and the recording appears in the lesson afterward." },
+      { q: "Online or in the hall?", a: "At checkout you choose online and get the running batch's classes in your account, or the hall when the course offers it. The next class appears on its own." },
       { q: "Can a complete beginner start?", a: "Yes. Foundation courses do not require a background. An advanced course says what it expects." },
-      { q: "Do I keep the lessons?", a: "The syllabus stays in your account. A recording stays there after it is uploaded." },
-      { q: "Is there a certificate?", a: "Yes. After the lessons and the project, you get a PDF with a verification number." },
+      { q: "Do I keep the lessons?", a: "The syllabus and the class recordings stay in your account after you finish." },
+      { q: "Is there a certificate?", a: "Yes. After the lessons and the project, you get a PDF with the project link and a verification number." },
       { q: "How do I pay?", a: "InstaPay to 01270146047, or Vodafone Cash to 01065344806. The course opens after the transfer is checked. A course from 4,000 EGP can be split into two payments: it opens after the first, and the certificate and last lessons open after the second, within 30 days." },
       { q: "Is there CV help after the course?", a: "Anyone who finishes gets steps for putting the project on a CV. In each adult course, Remon confirms up to 5 seats for one call of about 45 minutes: a CV and portfolio review, and where to apply. The call is within two weeks of the seat being confirmed, and hiring is the employer's decision. Kids courses are outside this." },
     ],
   },
   final: {
     title: "Join online or in the hall.",
-    body: "The syllabus is visible before you pay. Class is on Google Meet or in the hall, and a recording is added when it exists.",
+    body: "The syllabus is visible before you pay. Class is live with the batch on Google Meet or in the hall, and the class recording is added afterward.",
     cta: "See courses",
   },
   footer: {
@@ -669,7 +711,28 @@ const en: Messages = {
     home: "Home",
     courses: "See courses",
   },
-  player: "The recording is not uploaded yet. Class is on Google Meet or in the hall, and the video appears here when it is added.",
+  player: "The live class is running with the batch on Google Meet or in the hall. The class recording is placed here after the class ends.",
+  cohort: {
+    running: "This batch is running now",
+    started: "Started",
+    nextClass: "Next class",
+    ends: "Last class of this batch",
+    nextBatch: "Next batch starts",
+    seats: "{left} of {seats} seats left",
+    seatsFull: "Seats are full",
+    progress: "Class {current} of {total}",
+    nowModule: "Batch is here",
+    doneModule: "Done",
+    liveTitle: "Live class",
+    liveBody: "The batch is underway. The next class is {when} on Google Meet or in the hall.",
+    recording: "Every class is recorded, and the recording appears in the lesson after the class ends.",
+    mentorTitle: "Instructor follow-up through the batch",
+    mentorBody: "{name} stays with the batch from the first class to the last. You can ask about the lesson and the project during the course, not only at the end.",
+    mentorAsk: "Ask the instructor on WhatsApp",
+    mentorMessage: "Hello, I am in the {title} batch and I want to ask the instructor.",
+    certificateTitle: "Academy certificate and project",
+    certificateBody: "Anyone who finishes the lessons and submits the project gets a Remon Academy certificate of completion. It carries the final project link and a verification number that can be checked from outside.",
+  },
   account: { next: "Next class", join: "Join the class", syllabus: "Continue the syllabus", preview: "See the syllabus" },
 };
 

@@ -12,12 +12,13 @@ import { SiteHeader } from "@/components/site/header";
 import { JsonLd } from "@/components/site/json-ld";
 import { TrackVisual } from "@/components/visuals/track-visual";
 import { LessonPlayer } from "@/components/lesson/player";
-import { PAYMENT } from "@/content/contact";
+import { PAYMENT, whatsappLink } from "@/content/contact";
 import { instructorFor } from "@/content/instructors";
 import { coursePlaces } from "@/content/paths";
 import { courses, formatEgp, SITE_URL, trackById } from "@/content/site";
 import { getCatalog, getCourse } from "@/lib/catalog";
-import { groupSentence, requestNow } from "@/lib/meetings";
+import { CohortBoard } from "@/components/site/cohort-board";
+import { courseCohort, formatCairo, requestNow } from "@/lib/meetings";
 import { installmentPlan } from "@/lib/installments";
 import { courseOffersCareer } from "@/lib/career";
 import { getLocale } from "@/i18n/locale";
@@ -74,7 +75,21 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
   const track = localizeTrack(trackById(course.track), locale);
   const hue = { "--h": track.hue } as CSSProperties;
   const now = await requestNow();
-  const nextGroup = groupSentence({ ...course, now, locale });
+  const cohort = courseCohort({
+    slug: course.slug,
+    track: course.track,
+    hours: course.hours,
+    modules: course.modules.length,
+    groupStartsAt: course.groupStartsAt,
+    seats: course.seats,
+    seatsTaken: course.seatsTaken,
+    now,
+  });
+  const live = {
+    label: m.cohort.liveTitle,
+    body: m.cohort.liveBody.replace("{when}", formatCairo(cohort.nextSession, locale)),
+    recording: m.cohort.recording,
+  };
   const teacher = personCopy(instructorFor(course.slug, course.track), locale);
   const places = coursePlaces(course.slug);
   const related = [
@@ -165,11 +180,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                     {m.course.certificate}
                   </li>
                 </ul>
-                {nextGroup ? (
-                  <p className="mt-6 max-w-xl rounded-2xl border border-line bg-surface/80 px-5 py-4 text-base leading-7 font-bold">
-                    {nextGroup}
-                  </p>
-                ) : null}
+                <CohortBoard cohort={cohort} locale={locale} attendance={course.attendance} />
                 {places.length > 0 ? (
                   <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm font-bold">
                     {places.map((place) => {
@@ -249,11 +260,19 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.syllabus}</h2>
               <ol className="mt-6 space-y-3">
                 {course.modules.map((item, index) => (
-                  <li key={item} className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 pe-6">
+                  <li
+                    key={item}
+                    className={`flex items-center gap-4 rounded-2xl border bg-surface p-4 pe-6 ${index === cohort.moduleIndex ? "border-[var(--tc-line)]" : "border-line"}`}
+                  >
                     <span className="font-display flex size-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tc-soft)] text-xl font-black text-[var(--tc)]">
                       {index + 1}
                     </span>
                     <span className="text-lg font-bold">{item}</span>
+                    {index < cohort.moduleIndex ? (
+                      <span className="ms-auto shrink-0 text-sm font-bold text-muted">{m.cohort.doneModule}</span>
+                    ) : index === cohort.moduleIndex ? (
+                      <span className="ms-auto shrink-0 rounded-full bg-[var(--tc-soft)] px-3 py-1 text-sm font-bold text-[var(--tc)]">{m.cohort.nowModule}</span>
+                    ) : null}
                   </li>
                 ))}
               </ol>
@@ -275,11 +294,11 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               <p className="mt-2 text-sm leading-7 text-muted">{m.course.sessions}</p>
               {course.freeLessonEmbedUrl ? (
                 <div className="mt-5">
-                  <LessonPlayer title={course.title} embedUrl={course.freeLessonEmbedUrl} empty={m.player} />
+                  <LessonPlayer title={course.title} embedUrl={course.freeLessonEmbedUrl} empty={m.player} live={live} />
                 </div>
               ) : (
                 <div className="mt-5">
-                  <LessonPlayer title={course.title} empty={m.player} />
+                  <LessonPlayer title={course.modules[cohort.moduleIndex] ?? course.title} empty={m.player} live={live} />
                   <a
                     href={`/learn/${course.slug}?lesson=1`}
                     className="mt-4 flex min-h-12 items-center justify-center rounded-full bg-accent px-6 font-bold text-accent-ink"
@@ -331,6 +350,25 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                   {m.course.vodafone} <span dir="ltr">{PAYMENT.vodafoneCashNumber}</span>
                 </p>
               </div>
+            </div>
+            <div className="mt-4 rounded-3xl border border-line bg-surface p-7">
+              <h2 className="font-display text-2xl font-black">{m.cohort.mentorTitle}</h2>
+              <p className="mt-3 text-sm leading-7 text-muted">{m.cohort.mentorBody.replace("{name}", teacher.name)}</p>
+              <a
+                href={whatsappLink(m.cohort.mentorMessage.replace("{title}", course.title))}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 flex min-h-12 w-full items-center justify-center rounded-full border border-line px-6 font-bold"
+              >
+                {m.cohort.mentorAsk}
+              </a>
+            </div>
+            <div className="mt-4 rounded-3xl border border-line bg-surface p-7">
+              <h2 className="font-display text-2xl font-black">{m.cohort.certificateTitle}</h2>
+              <p className="mt-3 text-sm leading-7 text-muted">{m.cohort.certificateBody}</p>
+              <Link href="/verify" className="mt-4 inline-flex font-bold text-accent">
+                {m.verify.title}
+              </Link>
             </div>
             {courseOffersCareer(course.slug) ? (
               <div className="mt-4 rounded-3xl border border-line bg-surface p-7">

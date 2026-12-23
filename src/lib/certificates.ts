@@ -9,6 +9,7 @@ export type IssuedCertificate = {
   studentName: string;
   courseTitle: string;
   courseSlug: string;
+  projectUrl?: string;
 };
 
 export function normalizeCertificateCode(value: string): string | null {
@@ -90,6 +91,7 @@ export async function issueCertificate(userId: string, slug: string): Promise<Is
     studentName: enrollment.user.name,
     courseTitle: enrollment.course.title,
     courseSlug: enrollment.course.slug,
+    projectUrl: submission.url,
   };
 }
 
@@ -106,11 +108,16 @@ export async function findCertificate(code: string): Promise<IssuedCertificate |
   if (!row) {
     return null;
   }
+  const submission = await prisma.submission.findUnique({
+    where: { userId_courseId: { userId: row.userId, courseId: row.courseId } },
+    select: { url: true },
+  });
   return {
     code: row.code,
     issuedAt: row.issuedAt,
     studentName: row.user.name,
     courseTitle: row.course.title,
     courseSlug: row.course.slug,
+    projectUrl: submission?.url,
   };
 }

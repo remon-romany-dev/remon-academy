@@ -122,7 +122,7 @@ async function readDatabase(prisma: PrismaClient): Promise<PublicCourse[] | null
     where: { published: true },
     include: {
       lessons: { orderBy: { position: "asc" } },
-      _count: { select: { enrollments: { where: { status: { in: ["paid", "pending"] } } } } },
+      _count: { select: { enrollments: { where: { status: { in: ["paid", "partial", "pending"] } } } } },
     },
     orderBy: { sort: "asc" },
   });

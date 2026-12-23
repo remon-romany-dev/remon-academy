@@ -7,10 +7,14 @@ import { buttonClass } from "@/components/account/styles";
 import { LessonPlayer } from "@/components/lesson/player";
 import { PageFrame } from "@/components/site/page-frame";
 import { bunnyEmbedUrl, getCourse, getCourseRecord } from "@/lib/catalog";
-import { canJoinMeeting, formatCairo } from "@/lib/meetings";
+import { CohortBoard } from "@/components/site/cohort-board";
+import { whatsappLink } from "@/content/contact";
+import { instructorFor } from "@/content/instructors";
+import type { TrackId } from "@/content/site";
+import { canJoinMeeting, courseCohort, formatCairo } from "@/lib/meetings";
 import { lessonNeedsSecondInstallment } from "@/lib/installments";
 import { getLocale } from "@/i18n/locale";
-import { lessonTitle } from "@/i18n/localize";
+import { lessonTitle, localizeCourse, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
 import { auth } from "@/auth";
 import { getPrisma } from "@/lib/prisma";
@@ -50,12 +54,22 @@ export default async function LearnPage({
   let lessons: LessonView[] = [];
   let access: "full" | "partial" | "none" = "none";
   let study: "online" | "hall" = "online";
+  let track: TrackId = "programming";
+  let hours = 12;
+  let attendance = "";
+  let groupStartsAt: string | undefined;
+  let seats: number | undefined;
 
   if (record) {
     if (!record.published && session?.user?.role !== "admin") {
       notFound();
     }
     title = record.title;
+    track = record.track as TrackId;
+    hours = record.hours;
+    attendance = record.attendance;
+    groupStartsAt = record.groupStartsAt?.toISOString();
+    seats = record.seats ?? undefined;
     lessons = record.lessons.map((lesson) => ({
       id: lesson.id,
       position: lesson.position,
@@ -76,6 +90,11 @@ export default async function LearnPage({
       notFound();
     }
     title = course.title;
+    track = course.track;
+    hours = course.hours;
+    attendance = course.attendance;
+    groupStartsAt = course.groupStartsAt;
+    seats = course.seats;
     lessons = course.modules.map((moduleTitle, index) => ({
       id: `${course.slug}-${index + 1}`,
       position: index + 1,
@@ -85,6 +104,27 @@ export default async function LearnPage({
     }));
   }
 
+  const catalogCourse = await getCourse(slug);
+  if (catalogCourse) {
+    const localized = localizeCourse(catalogCourse, locale);
+    title = localized.title;
+    attendance = localized.attendance;
+    seats = catalogCourse.seats;
+  } else if (locale === "en") {
+    attendance = attendance.includes("حضور") ? "Online or in the hall" : "Online";
+  }
+  const now = new Date();
+  const cohort = courseCohort({
+    slug,
+    track,
+    hours,
+    modules: lessons.length,
+    groupStartsAt,
+    seats,
+    seatsTaken: catalogCourse?.seatsTaken,
+    now,
+  });
+  const teacher = personCopy(instructorFor(slug, track), locale);
   const current = lessons.find((lesson) => lesson.position === requested) ?? lessons[0];
   if (!current) {
     notFound();
@@ -108,7 +148,7 @@ export default async function LearnPage({
         where: {
           courseId: record.id,
           kind: study,
-          startsAt: { gte: new Date(Date.now() - 2 * 60 * 60 * 1000) },
+          startsAt: { gte: new Date(now.getTime() - 2 * 60 * 60 * 1000) },
         },
         orderBy: { startsAt: "asc" },
       })
@@ -122,6 +162,7 @@ export default async function LearnPage({
         </Link>
       </p>
       <h1 className="font-display text-4xl font-black">{locked ? copy.learn.locked : lessonTitle(slug, current.position, current.title, locale)}</h1>
+      <CohortBoard cohort={cohort} locale={locale} attendance={attendance} />
       <div className="mt-8 grid gap-8 lg:grid-cols-[0.8fr_1.2fr]">
         <ol className="space-y-2">
           {lessons.map((lesson) => {
@@ -169,7 +210,28 @@ export default async function LearnPage({
                   ) : null}
                 </div>
               ) : null}
-              <LessonPlayer title={lessonTitle(slug, current.position, current.title, locale)} embedUrl={bunnyEmbedUrl(current.bunnyVideoId)} empty={copy.player} />
+              <LessonPlayer
+                title={lessonTitle(slug, current.position, current.title, locale)}
+                embedUrl={bunnyEmbedUrl(current.bunnyVideoId)}
+                empty={copy.player}
+                live={{
+                  label: copy.cohort.liveTitle,
+                  body: copy.cohort.liveBody.replace("{when}", formatCairo(cohort.nextSession, locale)),
+                  recording: copy.cohort.recording,
+                }}
+              />
+              <div className="mt-4 rounded-3xl border border-line bg-surface p-5">
+                <p className="font-bold">{copy.cohort.mentorTitle}</p>
+                <p className="mt-2 text-sm leading-7 text-muted">{copy.cohort.mentorBody.replace("{name}", teacher.name)}</p>
+                <a
+                  href={whatsappLink(copy.cohort.mentorMessage.replace("{title}", title))}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`${buttonClass} mt-4`}
+                >
+                  {copy.cohort.mentorAsk}
+                </a>
+              </div>
               {session?.user && !current.id.startsWith(`${slug}-`) ? (
                 <form action={completeLesson} className="mt-5">
                   <input type="hidden" name="lessonId" value={current.id} />

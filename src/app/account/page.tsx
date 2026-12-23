@@ -8,12 +8,15 @@ import { PageFrame } from "@/components/site/page-frame";
 import { whatsappLink } from "@/content/contact";
 import { courseOffersCareer } from "@/lib/career";
 import { requireUser } from "@/lib/guards";
-import { canJoinMeeting, courseAllowsHall, formatCairo, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
+import { CohortBoard } from "@/components/site/cohort-board";
+import { instructorFor } from "@/content/instructors";
+import type { TrackId } from "@/content/site";
+import { canJoinMeeting, courseAllowsHall, courseCohort, formatCairo, meetingKindLabel, studyModeLabel } from "@/lib/meetings";
 import { lessonNeedsSecondInstallment } from "@/lib/installments";
 import { getPrisma } from "@/lib/prisma";
 import { getCatalog } from "@/lib/catalog";
 import { getLocale } from "@/i18n/locale";
-import { lessonTitle, localizeCourse } from "@/i18n/localize";
+import { lessonTitle, localizeCourse, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
 
 export const instant = false;
@@ -152,6 +155,22 @@ export default async function AccountPage({
             const project = submitted.get(enrollment.course.id);
             const ready = full && percent === 100 && Boolean(project);
             const secondPending = coursePayments.some((payment) => payment.courseId === enrollment.course.id && payment.part === 2 && payment.status === "pending");
+            const listed = catalog.find((course) => course.slug === enrollment.course.slug);
+            const cohort = courseCohort({
+              slug: enrollment.course.slug,
+              track: enrollment.course.track as TrackId,
+              hours: enrollment.course.hours,
+              modules: total,
+              groupStartsAt: enrollment.course.groupStartsAt?.toISOString(),
+              seats: enrollment.course.seats ?? undefined,
+              seatsTaken: listed?.seatsTaken,
+              now: new Date(),
+            });
+            const teacher = personCopy(instructorFor(enrollment.course.slug, enrollment.course.track as TrackId), locale);
+            const storedMeetings = meetings.filter(
+              (meeting) => meeting.courseId === enrollment.course.id && meeting.kind === enrollment.mode && canJoinMeeting(meeting.startsAt),
+            );
+            const scheduled = cohort.sessions.filter((date) => canJoinMeeting(date)).slice(0, 3);
             return (
               <li key={enrollment.id} className="rounded-3xl border border-line bg-surface p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -181,6 +200,27 @@ export default async function AccountPage({
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-background">
                   <div className="h-full bg-accent" style={{ width: `${percent}%` }} />
                 </div>
+                {open ? (
+                  <>
+                    <CohortBoard
+                      cohort={cohort}
+                      locale={locale}
+                      attendance={listed ? localizeCourse(listed, locale).attendance : studyModeLabel(enrollment.mode, locale)}
+                    />
+                    <p className="mt-4 text-sm leading-7 text-muted">
+                      <span className="font-bold text-foreground">{copy.cohort.mentorTitle}. </span>
+                      {copy.cohort.mentorBody.replace("{name}", teacher.name)}{" "}
+                      <a
+                        href={whatsappLink(copy.cohort.mentorMessage.replace("{title}", titleOf(enrollment.course.slug, enrollment.course.title)))}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold text-accent"
+                      >
+                        {copy.cohort.mentorAsk}
+                      </a>
+                    </p>
+                  </>
+                ) : null}
                 <ul className="mt-4 space-y-1 text-sm">
                   {[...enrollment.course.lessons]
                     .sort((a, b) => a.position - b.position)
@@ -227,10 +267,25 @@ export default async function AccountPage({
                     </Link>
                   ) : null}
                 </div>
+                {open && storedMeetings.length === 0 ? (
+                  <ul className="mt-5 space-y-3">
+                    {scheduled.map((date, index) => (
+                      <li key={date.toISOString()} className="rounded-2xl border border-line px-4 py-3">
+                        <p className="font-bold">
+                          {copy.cohort.liveTitle} · {copy.cohort.progress
+                            .replace("{current}", String(cohort.sessionNumber + index))
+                            .replace("{total}", String(cohort.sessionCount))}
+                        </p>
+                        <p className="mt-1 text-sm text-muted">
+                          {formatCairo(date, locale)} · {studyModeLabel(enrollment.mode, locale)}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
                 {open ? (
                   <ul className="mt-5 space-y-3">
-                    {meetings
-                      .filter((meeting) => meeting.courseId === enrollment.course.id && meeting.kind === enrollment.mode && canJoinMeeting(meeting.startsAt))
+                    {storedMeetings
                       .map((meeting) => {
                         const mark = meeting.attendance[0];
                         const past = meeting.startsAt.getTime() < Date.now();
