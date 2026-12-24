@@ -64,6 +64,18 @@ export type Messages = {
     vodafone: string;
     installment: string;
     installmentShort: string;
+    tools: string;
+    projects: string;
+    roles: string;
+    rolesNote: string;
+    start: string;
+    formats: string;
+    formatsOnline: string;
+    formatsHall: string;
+    formatsSame: string;
+    ready: string;
+    readyLines: [string, string, string];
+    courseFaq: string;
   };
   checkout: {
     back: string;
@@ -308,6 +320,22 @@ const ar: Messages = {
     vodafone: "فودافون كاش",
     installment: "أو قسطين: {first} دلوقتي، و{second} خلال 30 يوم. الكورس يتفتح بعد القسط الأول.",
     installmentShort: "قسطين: {first} دلوقتي، و{second} خلال 30 يوم",
+    tools: "الأدوات اللي هتستخدمها",
+    projects: "مشاريع البورتفوليو",
+    roles: "الكورس بيجهّزك لإيه",
+    rolesNote: "دي مسارات شغل ممكن تقدم عليها بمشروعك. مش وعد بوظيفة، والنتيجة بتعتمد على مستواك ومشروعك.",
+    start: "محتاج إيه قبل ما تبدأ",
+    formats: "تحضر إزاي",
+    formatsOnline: "أونلاين على Google Meet، ونفس المنهج والمشروع والشهادة.",
+    formatsHall: "أو في القاعة لو الكورس مكتوب عليه حضوري، والحضور بيتسجل على الحصة.",
+    formatsSame: "تسجيل الحصة بيظهر في الدرس بعد ما الحصة تخلص.",
+    ready: "بعد ما تخلص",
+    readyLines: [
+      "تجمع مشاريع الكورس في ملف أعمال من شغلك أنت.",
+      "تكتب السيرة وLinkedIn من المشاريع دي، من غير مبالغة.",
+      "تتدرّب على أسئلة المقابلة عن المشروع. المكالمة الخاصة لحد 5 طلاب متميزين.",
+    ],
+    courseFaq: "أسئلة عن الكورس",
   },
   checkout: {
     back: "رجوع لصفحة الكورس",
@@ -591,6 +619,22 @@ const en: Messages = {
     vodafone: "Vodafone Cash",
     installment: "Or two payments: {first} now, and {second} within 30 days. The course opens after the first.",
     installmentShort: "Two payments: {first} now, and {second} within 30 days",
+    tools: "Tools you will use",
+    projects: "Portfolio projects",
+    roles: "What this prepares you for",
+    rolesNote: "These are work paths you can apply to with your project. This is not a job promise, and the result depends on your level and your project.",
+    start: "What you need before you start",
+    formats: "How you attend",
+    formatsOnline: "Online on Google Meet, with the same syllabus, project, and certificate.",
+    formatsHall: "Or in the hall if the course says in person, and attendance is recorded on the class.",
+    formatsSame: "The class recording appears in the lesson after the class ends.",
+    ready: "After you finish",
+    readyLines: [
+      "Collect the course projects into a portfolio made from your own work.",
+      "Write the CV and LinkedIn from those projects, without exaggeration.",
+      "Practice interview questions about the project. The private call stays for up to 5 distinguished students.",
+    ],
+    courseFaq: "Questions about this course",
   },
   checkout: {
     back: "Back to the course",

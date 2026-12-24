@@ -204,12 +204,12 @@ export const courseEn: Record<string, CourseEnglish> = {
   "data-science": {
     title: "Data Science",
     summary:
-      "A data science path of its own: Python, statistics, and classical predictive models. Report-style data analysis and applied AI tools are separate courses.",
+      "A data science path of its own: Python, statistics, classical predictive models, clustering, and a forecast over time. Report-style data analysis and applied AI tools are separate courses, and this path has no deep learning.",
     audience: "Suitable if you have a feel for mathematics. Prior programming experience is not required.",
     outcomes: [
       "Learn Python and the data analysis libraries",
       "Understand the statistics behind the models",
-      "Build and evaluate classical predictive models, without deep learning",
+      "Build and evaluate classical predictive models, clustering, and a forecast over time, without deep learning",
       "Deliver a complete data project from raw data to a conclusion",
     ],
     modules: [
@@ -508,13 +508,13 @@ export const courseEn: Record<string, CourseEnglish> = {
   },
   "qa-automation": {
     title: "QA and Software Testing",
-    summary: "Manual testing, then automation with Selenium, Playwright, and Cypress, and you finish with a real testing project.",
+    summary: "Manual testing, then automation with Selenium, Playwright, and Cypress, with TypeScript and running the tests after every change, and you finish with a real testing project.",
     audience: "Suitable for beginners and for anyone who wants to enter quality assurance without becoming a front-end developer.",
     outcomes: [
       "Write test cases and report bugs",
       "Test APIs with Postman",
-      "Automate web interfaces",
-      "Deliver an automation project",
+      "Automate web interfaces and review accessibility",
+      "Deliver an automation project and run it after every change",
     ],
     modules: [
       "Manual testing",
@@ -1428,6 +1428,27 @@ export const courseEn: Record<string, CourseEnglish> = {
       "Charts",
       "Exploring a real file",
       "A short project",
+    ],
+  },
+  "workflow-automation": {
+    title: "Work and Process Automation",
+    summary:
+      "Analyze a work step before you automate it, build the path in n8n, and check every number. This is not the short AI tools course, and not the machine-learning diploma.",
+    audience: "Suitable for a business owner or an employee who wants to shorten a repeated step. You do not need to be a programmer.",
+    outcomes: [
+      "Decide which step is worth automating",
+      "Build an n8n path and match the result to the source",
+      "Add an AI step and then a human review",
+      "Deliver an automation project and explain how to run it",
+    ],
+    modules: [
+      "Analyzing the process before automation",
+      "n8n from the ground up",
+      "Connecting tools and requests",
+      "The AI step and the review",
+      "Running the automation and following an error",
+      "Introduction to automating manual steps",
+      "The final project",
     ],
   },
 };

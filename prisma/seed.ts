@@ -26,22 +26,26 @@ async function main() {
           sort: index,
         },
       });
-      const hasVideo = existing.lessons.some((lesson) => lesson.bunnyVideoId);
-      const sameLessons =
-        existing.lessons.length === course.modules.length &&
-        [...existing.lessons]
-          .sort((a, b) => a.position - b.position)
-          .every((lesson, lessonIndex) => lesson.title === course.modules[lessonIndex]);
-      if (!hasVideo && !sameLessons) {
-        await prisma.lesson.deleteMany({ where: { courseId: existing.id } });
-        await prisma.lesson.createMany({
-          data: course.modules.map((title, position) => ({
-            courseId: existing.id,
-            position: position + 1,
-            title,
-            isFree: position === 0,
-          })),
-        });
+      const lessons = [...existing.lessons].sort((a, b) => a.position - b.position);
+      for (const [lessonIndex, title] of course.modules.entries()) {
+        const lesson = lessons.find((item) => item.position === lessonIndex + 1);
+        if (!lesson) {
+          await prisma.lesson.create({
+            data: {
+              courseId: existing.id,
+              position: lessonIndex + 1,
+              title,
+              isFree: lessonIndex === 0,
+            },
+          });
+          continue;
+        }
+        if (lesson.title !== title) {
+          await prisma.lesson.update({
+            where: { id: lesson.id },
+            data: { title },
+          });
+        }
       }
       continue;
     }

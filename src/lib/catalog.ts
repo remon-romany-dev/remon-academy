@@ -146,7 +146,13 @@ export async function getCatalog(): Promise<PublicCourse[]> {
     return withDetails(fileCourses);
   }
   try {
-    return (await readDatabase(prisma)) ?? withDetails(fileCourses);
+    const rows = await readDatabase(prisma);
+    if (!rows) {
+      return withDetails(fileCourses);
+    }
+    const have = new Set(rows.map((course) => course.slug));
+    const missing = fileCourses.filter((course) => !have.has(course.slug));
+    return [...rows, ...withDetails(missing)];
   } catch {
     return withDetails(fileCourses);
   }

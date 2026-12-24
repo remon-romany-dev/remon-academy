@@ -21,6 +21,7 @@ import { CohortBoard } from "@/components/site/cohort-board";
 import { courseCohort, formatCairo, requestNow } from "@/lib/meetings";
 import { installmentPlan } from "@/lib/installments";
 import { courseOffersCareer } from "@/lib/career";
+import { courseExtras } from "@/content/course-extras";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeDiplomas, localizeGoals, localizeTrack, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -91,6 +92,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
     recording: m.cohort.recording,
   };
   const teacher = personCopy(instructorFor(course.slug, course.track), locale);
+  const extras = courseExtras(course, locale);
   const places = coursePlaces(course.slug);
   const related = [
     ...catalog.filter((item) => item.track === course.track && item.slug !== course.slug),
@@ -312,6 +314,85 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                   </li>
                 ))}
               </ol>
+            </Reveal>
+
+            <Reveal as="section">
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.tools}</h2>
+              <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+                {extras.tools.map((tool) => (
+                  <li key={tool.name} className="rounded-2xl border border-line bg-surface p-5">
+                    <p className="font-bold">{tool.name}</p>
+                    <p className="mt-2 text-sm leading-7 text-muted">{tool.use}</p>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <Reveal as="section">
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.projects}</h2>
+              <ul className="mt-6 space-y-3">
+                {extras.projects.map((project) => (
+                  <li key={project.title} className="rounded-2xl border border-line bg-surface p-5">
+                    <p className="font-bold">{project.title}</p>
+                    <p className="mt-2 text-sm leading-7 text-muted">{project.body}</p>
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
+
+            {extras.roles.length > 0 ? (
+              <Reveal as="section">
+                <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.roles}</h2>
+                <ul className="mt-6 flex flex-wrap gap-2">
+                  {extras.roles.map((role) => (
+                    <li key={role} className="rounded-full bg-[var(--tc-soft)] px-4 py-2 text-sm font-bold text-[var(--tc)]">
+                      {role}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 text-sm leading-7 text-muted">{m.course.rolesNote}</p>
+              </Reveal>
+            ) : null}
+
+            <Reveal as="section">
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.start}</h2>
+              <ul className="mt-6 space-y-2 text-base leading-8 text-muted">
+                {extras.start.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </Reveal>
+
+            <Reveal as="section">
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.formats}</h2>
+              <ul className="mt-6 space-y-2 text-base leading-8 text-muted">
+                <li>{m.course.formatsOnline}</li>
+                {course.attendance.includes("حضور") || course.attendance.includes("hall") ? <li>{m.course.formatsHall}</li> : null}
+                <li>{m.course.formatsSame}</li>
+              </ul>
+            </Reveal>
+
+            {courseOffersCareer(course.slug) ? (
+              <Reveal as="section">
+                <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.ready}</h2>
+                <ul className="mt-6 space-y-2 text-base leading-8 text-muted">
+                  {m.course.readyLines.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </Reveal>
+            ) : null}
+
+            <Reveal as="section">
+              <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.courseFaq}</h2>
+              <dl className="mt-6 space-y-4">
+                {extras.faq.map((item) => (
+                  <div key={item.q} className="rounded-2xl border border-line bg-surface p-5">
+                    <dt className="font-bold">{item.q}</dt>
+                    <dd className="mt-2 text-sm leading-7 text-muted">{item.a}</dd>
+                  </div>
+                ))}
+              </dl>
             </Reveal>
 
             <Reveal as="section" className="">
