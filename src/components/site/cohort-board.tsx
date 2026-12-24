@@ -1,4 +1,4 @@
-import { formatCairo, formatCairoDay, type Cohort } from "@/lib/meetings";
+import { formatCairo, type Cohort } from "@/lib/meetings";
 import type { Locale } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 
@@ -11,10 +11,10 @@ export function CohortBoard({ cohort, locale, attendance }: { cohort: Cohort; lo
   const progress = copy.progress.replace("{current}", String(cohort.sessionNumber)).replace("{total}", String(cohort.sessionCount));
   const percent = Math.round((cohort.sessionNumber / cohort.sessionCount) * 100);
   const rows = [
-    { label: copy.started, value: formatCairoDay(cohort.startedAt, locale) },
+    { label: copy.started, value: formatCairo(cohort.startedAt, locale) },
     { label: copy.nextClass, value: formatCairo(cohort.nextSession, locale) },
-    { label: copy.ends, value: formatCairoDay(cohort.endsAt, locale) },
-    { label: copy.nextBatch, value: formatCairoDay(cohort.nextCohortAt, locale) },
+    { label: copy.ends, value: formatCairo(cohort.endsAt, locale) },
+    { label: copy.nextBatch, value: formatCairo(cohort.nextCohortAt, locale) },
   ];
   return (
     <div className="mt-6 max-w-xl rounded-2xl border border-[var(--tc-line,var(--color-line))] bg-surface/80 px-5 py-4">

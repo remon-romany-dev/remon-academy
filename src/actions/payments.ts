@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { SITE_NAME } from "@/content/site";
@@ -12,6 +13,7 @@ import { notifyOwner } from "@/lib/notify";
 import { getPrisma } from "@/lib/prisma";
 import { paymobConfigured } from "@/lib/paymob";
 import { safeNextPath } from "@/lib/paths";
+import { allowAttempt, clientIp } from "@/lib/rate-limit";
 
 function manualProvider(value: string): "instapay" | "vodafone" | null {
   switch (value) {
@@ -39,6 +41,9 @@ function manualProviderLabel(provider: "instapay" | "vodafone"): string {
 export async function claimManualPayment(formData: FormData): Promise<void> {
   const session = await auth();
   const slug = String(formData.get("slug") ?? "");
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) {
+    redirect("/#courses");
+  }
   if (!session?.user) {
     redirect(`/login?next=${encodeURIComponent(safeNextPath(`/checkout/${slug}`, "/"))}`);
   }
@@ -50,6 +55,10 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
   const prisma = getPrisma();
   if (!prisma) {
     redirect(`/checkout/${slug}?pay=off`);
+  }
+  const ip = clientIp(await headers());
+  if (!allowAttempt(`claim:${session.user.id}:${ip}`, 6, 15 * 60_000)) {
+    redirect(`/checkout/${slug}?pay=wait`);
   }
   const course = await prisma.course.findUnique({ where: { slug } });
   if (!course || !course.published) {
@@ -139,11 +148,18 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
 export async function startPaymob(formData: FormData): Promise<void> {
   const session = await auth();
   const slug = String(formData.get("slug") ?? "");
+  if (!/^[a-z0-9-]{2,80}$/.test(slug)) {
+    redirect("/#courses");
+  }
   if (!session?.user) {
     redirect(`/login?next=${encodeURIComponent(`/checkout/${slug}`)}`);
   }
   if (!paymobConfigured()) {
     redirect(`/checkout/${slug}?pay=off`);
+  }
+  const payIp = clientIp(await headers());
+  if (!allowAttempt(`paymob:${session.user.id}:${payIp}`, 6, 15 * 60_000)) {
+    redirect(`/checkout/${slug}?pay=wait`);
   }
   const prisma = getPrisma();
   if (!prisma) {

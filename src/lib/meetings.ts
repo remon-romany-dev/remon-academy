@@ -1,6 +1,6 @@
 import type { MeetingKind, StudyMode } from "@prisma/client";
 import { connection } from "next/server";
-import type { TrackId } from "@/content/site";
+import { courses as fileCourses, type TrackId } from "@/content/site";
 import type { Locale } from "@/i18n/locale";
 
 const JOIN_WINDOW_MS = 2 * 60 * 60 * 1000;
@@ -45,8 +45,11 @@ export function parseCairoDateTime(value: string): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) {
     return null;
   }
-  const date = new Date(`${value}:00+02:00`);
-  return Number.isNaN(date.getTime()) ? null : date;
+  const [day, time] = value.split("T");
+  const [year, month, date] = day.split("-").map(Number);
+  const [hour, minute] = time.split(":").map(Number);
+  const parsed = atCairo(year, month, date, hour, minute);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 export function cairoInputValue(date: Date): string {
@@ -108,6 +111,35 @@ const trackSlots: Record<TrackId, { weekday: number; hour: number; minute: numbe
   ],
 };
 
+type Slot = { weekday: number; hour: number; minute: number };
+
+function catalogIndex(slug: string): number {
+  const index = fileCourses.findIndex((course) => course.slug === slug);
+  if (index >= 0) {
+    return index;
+  }
+  let hash = 0;
+  for (let cursor = 0; cursor < slug.length; cursor += 1) {
+    hash = (hash * 31 + slug.charCodeAt(cursor)) >>> 0;
+  }
+  return fileCourses.length + (hash % 40);
+}
+
+/** معاد ثابت لكل كورس، مختلف عن باقي الكورسات في اليوم والساعة والدقيقة. */
+export function slotsForCourse(slug: string): Slot[] {
+  const index = catalogIndex(slug);
+  const weekday = index % 7;
+  const hour = 16 + (Math.floor(index / 7) % 5);
+  const minute = (Math.floor(index / 35) % 4) * 15;
+  const secondWeekday = (weekday + 3) % 7;
+  const secondHour = 16 + ((Math.floor(index / 7) + 2) % 5);
+  const secondMinute = ((Math.floor(index / 35) + 1 + (index % 3)) % 4) * 15;
+  return [
+    { weekday, hour, minute },
+    { weekday: secondWeekday, hour: secondHour, minute: secondMinute },
+  ];
+}
+
 function cairoDay(date: Date): { year: number; month: number; day: number; weekday: number } {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Africa/Cairo",
@@ -127,7 +159,16 @@ function cairoDay(date: Date): { year: number; month: number; day: number; weekd
 
 function atCairo(year: number, month: number, day: number, hour: number, minute: number): Date {
   const pad = (value: number) => String(value).padStart(2, "0");
-  return new Date(`${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00+02:00`);
+  const stamp = `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00`;
+  for (const offset of ["+02:00", "+03:00"]) {
+    const date = new Date(`${stamp}${offset}`);
+    const clock = cairoClock(date);
+    const shown = cairoDay(date);
+    if (shown.year === year && shown.month === month && shown.day === day && clock.hour === hour && clock.minute === minute) {
+      return date;
+    }
+  }
+  return new Date(`${stamp}+02:00`);
 }
 
 export async function requestNow(): Promise<Date> {
@@ -197,16 +238,19 @@ export type Cohort = {
   sessions: Date[];
 };
 
-function cohortPhase(slug: string): number {
-  let hash = 0;
-  for (let index = 0; index < slug.length; index += 1) {
-    hash = (hash * 31 + slug.charCodeAt(index)) >>> 0;
-  }
-  return hash % INTAKE_EVERY_SESSIONS;
+function cairoClock(date: Date): { weekday: number; hour: number; minute: number } {
+  const day = cairoDay(date);
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(date);
+  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
+  return { weekday: day.weekday, hour: Number(part("hour")), minute: Number(part("minute")) };
 }
 
-function trackTimeline(track: TrackId, from: Date, to: Date): Date[] {
-  const slots = trackSlots[track] ?? trackSlots.programming;
+function slotTimeline(slots: Slot[], from: Date, to: Date): Date[] {
   const origin = cairoDay(from);
   let cursor = atCairo(origin.year, origin.month, origin.day, 12, 0);
   const found: Date[] = [];
@@ -221,15 +265,16 @@ function trackTimeline(track: TrackId, from: Date, to: Date): Date[] {
   return found.sort((a, b) => a.getTime() - b.getTime());
 }
 
-export function formatCairoDay(date: Date, locale: Locale = "ar"): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
-    timeZone: "Africa/Cairo",
-    day: "numeric",
-    month: "long",
-  }).format(date);
+function cohortStillOpen(timeline: Date[], start: Date, sessionCount: number, now: Date): boolean {
+  const startAt = timeline.findIndex((date) => date.getTime() === start.getTime());
+  if (startAt < 0) {
+    return false;
+  }
+  const end = timeline[startAt + sessionCount - 1];
+  return Boolean(end && end.getTime() + JOIN_WINDOW_MS >= now.getTime());
 }
 
-/** دفعة شغالة دلوقتي، محسوبة من مواعيد المسار. لو الإدارة ثبّتت بداية، الدفعة تمشي منها. */
+/** دفعة شغالة دلوقتي، ولكل كورس معاد بداية لوحده. لو الإدارة ثبّتت بداية، الدفعة تمشي منها. */
 export function courseCohort(input: {
   slug: string;
   track: TrackId;
@@ -246,22 +291,26 @@ export function courseCohort(input: {
   const epoch = new Date("2024-01-06T00:00:00+02:00");
   const weeksBack = Math.floor((input.now.getTime() - span - epoch.getTime()) / (7 * DAY_MS));
   const anchored = new Date(epoch.getTime() + Math.max(0, weeksBack - (weeksBack % 2)) * 7 * DAY_MS);
-  const timeline = trackTimeline(input.track, anchored, new Date(input.now.getTime() + span));
-  const anchorWeek = Math.round((anchored.getTime() - epoch.getTime()) / (7 * DAY_MS));
-  const phase = cohortPhase(input.slug);
-  const starts = timeline.filter((_, index) => (anchorWeek * 2 + index) % INTAKE_EVERY_SESSIONS === phase);
+  const slots = slotsForCourse(input.slug);
+  const primary = slots[0] ?? { weekday: 6, hour: 18, minute: 0 };
+  const timeline = slotTimeline(slots, anchored, new Date(input.now.getTime() + span));
+  const starts = timeline.filter((date) => {
+    const clock = cairoClock(date);
+    return clock.weekday === primary.weekday && clock.hour === primary.hour && clock.minute === primary.minute;
+  });
   const pinned = input.groupStartsAt ? new Date(input.groupStartsAt) : null;
-  let startIndex = 0;
-  for (let index = 0; index < starts.length; index += 1) {
-    if (starts[index].getTime() <= input.now.getTime()) {
-      startIndex = index;
+  let startedAt = starts.find((date) => date.getTime() <= input.now.getTime()) ?? timeline[0] ?? input.now;
+  for (const start of starts) {
+    if (start.getTime() > input.now.getTime()) {
+      break;
+    }
+    if (cohortStillOpen(timeline, start, sessionCount, input.now)) {
+      startedAt = start;
     }
   }
-  let startedAt = starts[startIndex] ?? timeline[0] ?? input.now;
   if (pinned && !Number.isNaN(pinned.getTime())) {
     const pinnedStart = timeline.find((date) => date.getTime() >= pinned.getTime()) ?? pinned;
-    const endOfPinned = pinnedStart.getTime() + Math.ceil(sessionCount / 2) * 7 * DAY_MS;
-    if (pinnedStart.getTime() <= input.now.getTime() && endOfPinned > input.now.getTime()) {
+    if (pinnedStart.getTime() <= input.now.getTime() && cohortStillOpen(timeline, pinnedStart, sessionCount, input.now)) {
       startedAt = pinnedStart;
     }
   }
@@ -274,7 +323,7 @@ export function courseCohort(input: {
   const nextCohortAt =
     pinned && !Number.isNaN(pinned.getTime()) && pinned.getTime() > input.now.getTime()
       ? (timeline.find((date) => date.getTime() >= pinned.getTime()) ?? pinned)
-      : (starts.find((date) => date.getTime() > startedAt.getTime() && date.getTime() > input.now.getTime()) ??
+      : (starts.find((date) => date.getTime() > endsAt.getTime()) ??
         timeline.find((date) => date.getTime() > endsAt.getTime()) ??
         endsAt);
   const seats = input.seats ?? DEFAULT_COHORT_SEATS;
@@ -317,8 +366,8 @@ export function groupSentence(input: {
       now: input.now,
     });
     const next = formatCairo(cohort.nextSession, locale);
-    const started = formatCairoDay(cohort.startedAt, locale);
-    const nextCohort = formatCairoDay(cohort.nextCohortAt, locale);
+    const started = formatCairo(cohort.startedAt, locale);
+    const nextCohort = formatCairo(cohort.nextCohortAt, locale);
     const seats =
       cohort.seatsLeft === 0
         ? locale === "ar"

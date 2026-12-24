@@ -17,6 +17,7 @@ import { getLocale } from "@/i18n/locale";
 import { lessonTitle, localizeCourse, personCopy } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
 import { auth } from "@/auth";
+import { accountIsAdmin } from "@/lib/guards";
 import { getPrisma } from "@/lib/prisma";
 
 export const instant = false;
@@ -129,7 +130,7 @@ export default async function LearnPage({
   if (!current) {
     notFound();
   }
-  const admin = session?.user?.role === "admin";
+  const admin = await accountIsAdmin(session?.user?.id);
   const tailLocked = access === "partial" && lessonNeedsSecondInstallment(current.position, lessons.length);
   const locked = (!current.isFree && access === "none" && !admin) || (tailLocked && !admin);
   const finishedIds = new Set<string>();

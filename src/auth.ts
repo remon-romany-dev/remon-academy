@@ -4,6 +4,8 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "@/auth.config";
 import { getPrisma } from "@/lib/prisma";
 
+const dummyPasswordHash = bcrypt.hashSync("academy-dummy-password", 12);
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
@@ -25,11 +27,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           return null;
         }
         const user = await prisma.user.findUnique({ where: { email } });
-        if (!user) {
-          return null;
-        }
-        const matches = await bcrypt.compare(password, user.passwordHash);
-        if (!matches) {
+        const matches = await bcrypt.compare(password, user?.passwordHash ?? dummyPasswordHash);
+        if (!user || !matches) {
           return null;
         }
         return { id: user.id, email: user.email, name: user.name, role: user.role };

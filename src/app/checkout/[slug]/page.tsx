@@ -68,7 +68,14 @@ export default async function CheckoutPage(props: PageProps<"/checkout/[slug]">)
     template.replace("{price}", formatEgp(amount)).replace("{title}", course.title).replace("{part}", String(part)).replace("{parts}", String(parts));
   const receiptMessage = partTwo ? fill(m.receiptPart, plan.second, 2, 2) : fill(m.receipt, course.priceEgp, 1, 1);
   const firstReceipt = plan.parts === 2 ? fill(m.receiptPart, plan.first, 1, 2) : "";
-  const payNote = search.pay === "method" ? m.payNote : null;
+  const payNote =
+    search.pay === "method"
+      ? m.payNote
+      : search.pay === "wait"
+        ? locale === "en"
+          ? "Too many payment attempts. Wait a bit and try again."
+          : "محاولات دفع كتير. استنى شوية وجرب تاني."
+        : null;
   const cohort = courseCohort({
     slug: course.slug,
     track: course.track,

@@ -35,6 +35,10 @@ export async function applyPaymobResult(paymentId: string, hmac: string, obj: Re
   if (!payment || payment.provider !== "paymob") {
     return false;
   }
+  const amountCents = Number(obj.amount_cents);
+  if (!Number.isFinite(amountCents) || amountCents !== payment.amountEgp * 100) {
+    return false;
+  }
   await activateEnrollment(payment.userId, payment.courseId, payment.id);
   return true;
 }

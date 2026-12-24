@@ -5,6 +5,8 @@ import { PageFrame } from "@/components/site/page-frame";
 import { applyPaymobResult } from "@/lib/fulfill";
 import { getPrisma } from "@/lib/prisma";
 import { getLocale } from "@/i18n/locale";
+import { auth } from "@/auth";
+import { accountIsAdmin } from "@/lib/guards";
 
 export const instant = false;
 
@@ -32,8 +34,12 @@ export default async function PaymentReturnPage({
     const obj = Object.fromEntries(Object.entries(search).flatMap(([key, value]) => (typeof value === "string" ? [[key, value]] : [])));
     await applyPaymobResult(paymentId, hmac, obj);
   }
+  const session = await auth();
   const payment = prisma && paymentId ? await prisma.payment.findUnique({ where: { id: paymentId } }) : null;
-  const paid = payment?.status === "paid";
+  const ownsPayment = Boolean(
+    payment && session?.user && (payment.userId === session.user.id || (await accountIsAdmin(session.user.id))),
+  );
+  const paid = ownsPayment && payment?.status === "paid";
 
   return (
     <PageFrame>

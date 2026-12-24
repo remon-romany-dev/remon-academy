@@ -52,7 +52,7 @@ function youtubeVideoId(value: string): string | undefined {
   return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : undefined;
 }
 
-/** رابط تضمين يوتيوب، أو رابط https كما هو، أو رقم فيديو Bunny. */
+/** رابط تضمين يوتيوب، أو رابط Bunny الرسمي، أو رقم فيديو Bunny. */
 export function bunnyEmbedUrl(videoId: string | null | undefined): string | undefined {
   const value = videoId?.trim();
   if (!value) {
@@ -62,22 +62,17 @@ export function bunnyEmbedUrl(videoId: string | null | undefined): string | unde
   if (youtubeId) {
     return `https://www.youtube-nocookie.com/embed/${youtubeId}`;
   }
-  if (value.startsWith("https://") || value.startsWith("http://")) {
-    try {
-      const host = new URL(value).hostname.toLowerCase();
-      if (YOUTUBE_HOSTS.has(host)) {
-        return undefined;
-      }
-    } catch {
-      return undefined;
-    }
-    return value.startsWith("https://") ? value : undefined;
+  if (/^https:\/\/iframe\.mediadelivery\.net\/embed\/\d+\/[A-Za-z0-9-]{6,80}$/.test(value)) {
+    return value;
   }
-  const library = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID;
-  if (!library) {
+  if (!/^[A-Za-z0-9-]{6,80}$/.test(value)) {
     return undefined;
   }
-  return `https://iframe.mediadelivery.net/embed/${library}/${encodeURIComponent(value)}`;
+  const library = process.env.NEXT_PUBLIC_BUNNY_LIBRARY_ID;
+  if (!library || !/^\d+$/.test(library)) {
+    return undefined;
+  }
+  return `https://iframe.mediadelivery.net/embed/${library}/${value}`;
 }
 
 /** القيمة اللي تتخزن: رابط تضمين يوتيوب قصير، أو رقم Bunny كما هو لو داخل الحد. */
@@ -90,7 +85,10 @@ export function lessonVideoStoredValue(videoId: string): string | null {
   if (youtubeId) {
     return `https://www.youtube-nocookie.com/embed/${youtubeId}`;
   }
-  return value.length <= 120 ? value : null;
+  if (/^https:\/\/iframe\.mediadelivery\.net\/embed\/\d+\/[A-Za-z0-9-]{6,80}$/.test(value)) {
+    return value;
+  }
+  return /^[A-Za-z0-9-]{6,80}$/.test(value) ? value : null;
 }
 
 export function toPublicCourse(row: CourseRow): PublicCourse | null {

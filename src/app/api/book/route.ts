@@ -1,5 +1,6 @@
 import { CONTACT, whatsappLink } from "@/content/contact";
 import { notifyOwner } from "@/lib/notify";
+import { allowAttempt, clientIp } from "@/lib/rate-limit";
 
 type Intent = "bundle" | "course";
 
@@ -14,6 +15,9 @@ function intent(value: string): Intent | null {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!allowAttempt(`book:${clientIp(request.headers)}`, 6, 10 * 60_000)) {
+    return Response.redirect(new URL("/", request.url), 303);
+  }
   const form = await request.formData();
   const kind = intent(String(form.get("kind") ?? ""));
   const title = String(form.get("title") ?? "").trim().slice(0, 160);

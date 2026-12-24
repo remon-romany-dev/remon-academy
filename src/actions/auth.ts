@@ -1,10 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { AuthError } from "next-auth";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
 import { auth, signIn, signOut } from "@/auth";
+import { requireAdmin } from "@/lib/guards";
+import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { CONTACT } from "@/content/contact";
 import { SITE_NAME } from "@/content/site";
 import { sendMail } from "@/lib/mail";
@@ -25,9 +28,15 @@ function isRedirect(error: unknown): boolean {
 }
 
 export async function loginAction(_prev: AuthState, formData: FormData): Promise<AuthState> {
-  const email = String(formData.get("email") ?? "");
+  const email = String(formData.get("email") ?? "")
+    .toLowerCase()
+    .trim();
   const password = String(formData.get("password") ?? "");
   const next = safeNextPath(String(formData.get("next") ?? ""));
+  const ip = clientIp(await headers());
+  if (!allowAttempt(`login:${ip}`, 8, 15 * 60_000) || !allowAttempt(`login-email:${email || ip}`, 6, 15 * 60_000)) {
+    return { error: await say("محاولات كتير. استنى شوية وجرب تاني.", "Too many attempts. Wait a bit and try again.") };
+  }
   try {
     await signIn("credentials", { email, password, redirectTo: next });
   } catch (error) {
@@ -57,6 +66,10 @@ export async function registerAction(_prev: AuthState, formData: FormData): Prom
   }
   if (password.length < 8 || password.length > 72) {
     return { error: await say("كلمة السر لازم تبقى 8 حروف على الأقل.", "The password needs at least 8 characters.") };
+  }
+  const ip = clientIp(await headers());
+  if (!allowAttempt(`register:${ip}`, 5, 60 * 60_000)) {
+    return { error: await say("محاولات كتير. استنى شوية وجرب تاني.", "Too many attempts. Wait a bit and try again.") };
   }
   const prisma = getPrisma();
   if (!prisma) {
@@ -91,8 +104,9 @@ export async function requestPasswordReset(formData: FormData): Promise<void> {
   const email = String(formData.get("email") ?? "")
     .toLowerCase()
     .trim();
+  const ip = clientIp(await headers());
   const prisma = getPrisma();
-  if (prisma && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (allowAttempt(`reset:${ip}`, 5, 60 * 60_000) && prisma && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     const user = await prisma.user.findUnique({ where: { email } });
     const recent = user
       ? await prisma.passwordReset.findFirst({
@@ -121,6 +135,10 @@ export async function requestPasswordReset(formData: FormData): Promise<void> {
 export async function resetPassword(formData: FormData): Promise<void> {
   const token = String(formData.get("token") ?? "");
   const password = String(formData.get("password") ?? "");
+  const ip = clientIp(await headers());
+  if (!allowAttempt(`reset-submit:${ip}`, 8, 15 * 60_000)) {
+    redirect("/forgot?expired=1");
+  }
   if (!validPassword(password) || token.length < 20) {
     redirect(`/reset/${encodeURIComponent(token)}?error=1`);
   }
@@ -142,6 +160,10 @@ export async function changePassword(formData: FormData): Promise<void> {
   const session = await auth();
   if (!session?.user) {
     redirect("/login?next=/account");
+  }
+  const ip = clientIp(await headers());
+  if (!allowAttempt(`change-password:${session.user.id}:${ip}`, 6, 15 * 60_000)) {
+    redirect("/account?password=bad");
   }
   const current = String(formData.get("current") ?? "");
   const password = String(formData.get("password") ?? "");
@@ -182,10 +204,7 @@ export async function updateProfile(formData: FormData): Promise<void> {
 }
 
 export async function adminSetPassword(formData: FormData): Promise<void> {
-  const session = await auth();
-  if (session?.user?.role !== "admin") {
-    redirect("/login?next=/admin");
-  }
+  await requireAdmin();
   const userId = String(formData.get("userId") ?? "");
   const password = String(formData.get("password") ?? "");
   if (!validPassword(password)) {

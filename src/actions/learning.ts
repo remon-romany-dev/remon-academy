@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
+import { accountIsAdmin, requireAdmin } from "@/lib/guards";
 import { CONTACT } from "@/content/contact";
 import { CAREER_SEATS, courseOffersCareer } from "@/lib/career";
 import { courseAllowsHall, studyMode } from "@/lib/meetings";
@@ -13,7 +14,7 @@ import { getPrisma } from "@/lib/prisma";
 function projectUrl(value: string): string | null {
   try {
     const url = new URL(value.trim());
-    if (url.protocol !== "https:" && url.protocol !== "http:") {
+    if (url.protocol !== "https:") {
       return null;
     }
     if (url.href.length > 500) {
@@ -40,10 +41,11 @@ export async function completeLesson(formData: FormData): Promise<void> {
     const enrollment = await prisma.enrollment.findUnique({
       where: { userId_courseId: { userId: session.user.id, courseId: lesson.courseId } },
     });
-    if (enrollment?.status !== "paid" && enrollment?.status !== "partial" && session.user.role !== "admin") {
+    const admin = await accountIsAdmin(session.user.id);
+    if (enrollment?.status !== "paid" && enrollment?.status !== "partial" && !admin) {
       redirect(`/checkout/${lesson.course.slug}`);
     }
-    if (enrollment?.status === "partial" && session.user.role !== "admin") {
+    if (enrollment?.status === "partial" && !admin) {
       const total = await prisma.lesson.count({ where: { courseId: lesson.courseId } });
       if (lessonNeedsSecondInstallment(lesson.position, total)) {
         redirect(`/checkout/${lesson.course.slug}?part=2`);
@@ -80,7 +82,7 @@ export async function submitProject(formData: FormData): Promise<void> {
   const enrollment = await prisma.enrollment.findUnique({
     where: { userId_courseId: { userId: session.user.id, courseId: course.id } },
   });
-  if (enrollment?.status !== "paid" && session.user.role !== "admin") {
+  if (enrollment?.status !== "paid" && !(await accountIsAdmin(session.user.id))) {
     redirect(`/checkout/${slug}`);
   }
   await prisma.submission.upsert({
@@ -120,10 +122,7 @@ export async function updateStudyMode(formData: FormData): Promise<void> {
 }
 
 export async function reviewSubmission(formData: FormData): Promise<void> {
-  const session = await auth();
-  if (session?.user?.role !== "admin") {
-    redirect("/login?next=/admin");
-  }
+  await requireAdmin();
   const submissionId = String(formData.get("submissionId") ?? "");
   const prisma = getPrisma();
   if (!prisma) {
@@ -140,10 +139,7 @@ export async function reviewSubmission(formData: FormData): Promise<void> {
 }
 
 export async function grantCareerSeat(formData: FormData): Promise<void> {
-  const session = await auth();
-  if (session?.user?.role !== "admin") {
-    redirect("/login?next=/admin");
-  }
+  await requireAdmin();
   const submissionId = String(formData.get("submissionId") ?? "");
   const prisma = getPrisma();
   if (!prisma) {
@@ -189,10 +185,7 @@ export async function grantCareerSeat(formData: FormData): Promise<void> {
 }
 
 export async function revokeCareerSeat(formData: FormData): Promise<void> {
-  const session = await auth();
-  if (session?.user?.role !== "admin") {
-    redirect("/login?next=/admin");
-  }
+  await requireAdmin();
   const submissionId = String(formData.get("submissionId") ?? "");
   const prisma = getPrisma();
   if (!prisma) {
