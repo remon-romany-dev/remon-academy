@@ -309,8 +309,8 @@ export function courseCohort(input: {
     }
   }
   if (pinned && !Number.isNaN(pinned.getTime())) {
-    const pinnedStart = timeline.find((date) => date.getTime() >= pinned.getTime()) ?? pinned;
-    if (pinnedStart.getTime() <= input.now.getTime() && cohortStillOpen(timeline, pinnedStart, sessionCount, input.now)) {
+    const pinnedStart = starts.find((date) => date.getTime() >= pinned.getTime());
+    if (pinnedStart && pinnedStart.getTime() <= input.now.getTime() && cohortStillOpen(timeline, pinnedStart, sessionCount, input.now)) {
       startedAt = pinnedStart;
     }
   }
@@ -322,7 +322,7 @@ export function courseCohort(input: {
   const nextSession = sessions[sessionIndex] ?? startedAt;
   const nextCohortAt =
     pinned && !Number.isNaN(pinned.getTime()) && pinned.getTime() > input.now.getTime()
-      ? (timeline.find((date) => date.getTime() >= pinned.getTime()) ?? pinned)
+      ? (starts.find((date) => date.getTime() >= pinned.getTime()) ?? pinned)
       : (starts.find((date) => date.getTime() > endsAt.getTime()) ??
         timeline.find((date) => date.getTime() > endsAt.getTime()) ??
         endsAt);
