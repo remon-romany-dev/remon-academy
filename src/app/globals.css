@@ -229,6 +229,38 @@ body::before {
   display: none;
 }
 
+.shown-note span {
+  display: none;
+}
+
+.courses:not(:has(.f-anchor:target)):not(:has(.show-rest-input:checked)) .shown-all-preview,
+.courses:has(#f-all:target):not(:has(.show-rest-input:checked)) .shown-all-preview,
+.courses:not(:has(.f-anchor:target)):has(.show-rest-input:checked) .shown-all-full,
+.courses:has(#f-all:target):has(.show-rest-input:checked) .shown-all-full,
+.courses:has(#f-programming:target):has(.course[data-track="programming"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-it:target):has(.course[data-track="it"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-design:target):has(.course[data-track="design"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-marketing:target):has(.course[data-track="marketing"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-ai:target):has(.course[data-track="ai"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-data-analysis:target):has(.course[data-track="data-analysis"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-data-science:target):has(.course[data-track="data-science"][data-rest-track]):not(:has(.show-rest-input:checked)) .shown-track-preview,
+.courses:has(#f-programming:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-it:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-design:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-marketing:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-ai:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-data-analysis:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-data-science:target):has(.show-rest-input:checked) .shown-track-full,
+.courses:has(#f-programming:target):not(:has(.course[data-track="programming"][data-rest-track])) .shown-track-full,
+.courses:has(#f-it:target):not(:has(.course[data-track="it"][data-rest-track])) .shown-track-full,
+.courses:has(#f-design:target):not(:has(.course[data-track="design"][data-rest-track])) .shown-track-full,
+.courses:has(#f-marketing:target):not(:has(.course[data-track="marketing"][data-rest-track])) .shown-track-full,
+.courses:has(#f-ai:target):not(:has(.course[data-track="ai"][data-rest-track])) .shown-track-full,
+.courses:has(#f-data-analysis:target):not(:has(.course[data-track="data-analysis"][data-rest-track])) .shown-track-full,
+.courses:has(#f-data-science:target):not(:has(.course[data-track="data-science"][data-rest-track])) .shown-track-full {
+  display: inline;
+}
+
 .courses:not(:has(.f-anchor:target)) .pill[data-pill="all"],
 .courses:has(#f-all:target) .pill[data-pill="all"],
 .courses:has(#f-programming:target) .pill[data-pill="programming"],

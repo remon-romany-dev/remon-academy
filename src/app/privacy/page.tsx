@@ -20,7 +20,7 @@ export default async function PrivacyPage() {
         eyebrow="Legal"
         title="Privacy policy"
         intro="Your privacy matters. This page says what data we collect, why, and how we protect it."
-        updated="14 November 2026"
+        updated="30 December 2026"
         sections={[
           {
             heading: "Data we collect",
@@ -41,7 +41,7 @@ export default async function PrivacyPage() {
           },
           {
             heading: "Cookies",
-            paragraphs: ["We use cookies that the account and login need, and we may use simple analytics to understand how the site is used."],
+            paragraphs: ["We use cookies that the account and login need. Google Analytics measures visits to the public pages."],
           },
           {
             heading: "Your rights",
@@ -64,7 +64,7 @@ export default async function PrivacyPage() {
       eyebrow="قانوني"
       title="سياسة الخصوصية"
       intro="خصوصيتك تهمنا. هنا بنقولك إيه البيانات اللي بنجمعها، وليه، وإزاي بنحميها."
-      updated="14 نوفمبر 2026"
+      updated="30 ديسمبر 2026"
       sections={[
         {
           heading: "البيانات اللي بنجمعها",
@@ -81,11 +81,11 @@ export default async function PrivacyPage() {
         },
         {
           heading: "المشاركة مع أطراف تانية",
-          paragraphs: ["مبنبيعش بياناتك لأي جهة. بنشاركها بالقدر اللازم فقط مع مزوّدي الخدمة اللي بنشغّل بيهم الموقع، زي الاستضافة واستضافة الفيديو وبوابة الدفع."],
+          paragraphs: ["مبنبيعش بياناتك لأي جهة. بنشاركها بالقدر اللازم فقط مع مزوّدي الخدمة اللي بنشغّل بيهم الموقع، زي الاستضافة واستضافة الفيديو."],
         },
         {
           heading: "ملفات الكوكيز",
-          paragraphs: ["بنستخدم كوكيز ضرورية لتشغيل الحساب وتسجيل الدخول، وممكن نستخدم أدوات تحليل بسيطة لفهم استخدام الموقع."],
+          paragraphs: ["بنستخدم كوكيز ضرورية لتشغيل الحساب وتسجيل الدخول. Google Analytics بيقيس زيارات الصفحات العامة."],
         },
         {
           heading: "حقوقك",

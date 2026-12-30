@@ -209,7 +209,12 @@ export async function Catalog() {
             <div className="max-w-2xl">
               <p className="mb-3 text-base font-bold text-accent">{m.catalog.coursesEyebrow}</p>
               <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.coursesTitle}</h2>
-              <p className="mt-3 text-base text-muted">{m.catalog.shown}</p>
+              <p className="shown-note mt-3 text-base text-muted">
+                <span className="shown-all-preview">{m.catalog.shownAllPreview}</span>
+                <span className="shown-all-full">{m.catalog.shownAllFull}</span>
+                <span className="shown-track-preview">{m.catalog.shownTrackPreview}</span>
+                <span className="shown-track-full">{m.catalog.shownTrackFull}</span>
+              </p>
             </div>
             <p className="text-base text-muted">{courseCountLabel(courses.length, locale)}</p>
           </Reveal>

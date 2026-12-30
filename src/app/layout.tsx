@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Cairo, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
+import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { VisitPing } from "@/components/analytics/visit-ping";
 import { MotionProvider } from "@/components/ui/motion-provider";
 import { SITE_URL } from "@/content/site";
@@ -113,6 +114,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </Script>
           </>
         ) : null}
+        <MetaPixel />
       </body>
     </html>
   );

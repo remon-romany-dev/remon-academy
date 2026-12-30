@@ -1,5 +1,6 @@
 import { CountUp } from "@/components/ui/count-up";
 import { Reveal } from "@/components/ui/reveal";
+import { tracks } from "@/content/site";
 import { getLocale } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 
@@ -24,7 +25,7 @@ export async function Stats() {
         <Reveal delay={180} className="flex flex-col-reverse px-2 text-center lg:border-e lg:border-line">
           <dt className="mt-1 text-base text-muted">{m.tracks}</dt>
           <dd className="font-display text-5xl font-black text-accent sm:text-6xl">
-            <CountUp to={6} />
+            <CountUp to={tracks.length} />
           </dd>
         </Reveal>
         <Reveal delay={270} className="flex flex-col-reverse px-2 text-center">

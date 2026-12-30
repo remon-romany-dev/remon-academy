@@ -9,7 +9,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: english ? "About" : "من نحن",
     description: english
       ? "Remon Academy is a course center for programming, design, marketing, AI, and data, online or in the hall. Remon Romany is the founder and the programming instructor."
-      : "أكاديمية ريمون مركز كورسات أونلاين وحضوري في البرمجة والتصميم والتسويق والذكاء الاصطناعي والبيانات، يديره المدرّب ريمون رومانى.",
+      : "أكاديمية ريمون مركز كورسات أونلاين وحضوري في البرمجة والتصميم والتسويق والذكاء الاصطناعي والبيانات. ريمون رومانى هو المؤسس ومدرّب مسار البرمجة.",
     alternates: { canonical: "/about" },
   };
 }

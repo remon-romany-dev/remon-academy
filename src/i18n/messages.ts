@@ -18,7 +18,20 @@ export type Messages = {
   stats: { years: string; projects: string; tracks: string; modes: string };
   paths: { eyebrow: string; title: string; see: string; kids: string };
   bundles: { eyebrow: string; title: string; save: string; book: string; currency: string };
-  catalog: { tracksEyebrow: string; tracksTitle: string; tracksBody: string; coursesEyebrow: string; coursesTitle: string; shown: string; hours: string; price: string; pay: string };
+  catalog: {
+    tracksEyebrow: string;
+    tracksTitle: string;
+    tracksBody: string;
+    coursesEyebrow: string;
+    coursesTitle: string;
+    shownAllPreview: string;
+    shownAllFull: string;
+    shownTrackPreview: string;
+    shownTrackFull: string;
+    hours: string;
+    price: string;
+    pay: string;
+  };
   how: { eyebrow: string; title: string };
   steps: { title: string; text: string }[];
   team: { eyebrow: string; title: string; body: string; proof: string };
@@ -210,7 +223,10 @@ const ar: Messages = {
     tracksBody: "اضغط على المسار اللي يشدّك. تحليل البيانات غير علم البيانات، وكل مسار غير التاني.",
     coursesEyebrow: "الكورسات",
     coursesTitle: "أونلاين أو في القاعة",
-    shown: "ظاهر 8 من مسارات مختلفة. الباقي بزرار «اعرض الباقي»، ومفيش كورس اتشال.",
+    shownAllPreview: "ظاهر 8 من مسارات مختلفة. الباقي بزرار «اعرض الباقي»، ومفيش كورس اتشال.",
+    shownAllFull: "ظاهر كل الكورسات.",
+    shownTrackPreview: "ظاهر أول كورسات المسار. الباقي بزرار «اعرض الباقي».",
+    shownTrackFull: "ظاهر كل كورسات المسار المختار.",
     hours: "ساعة",
     price: "السعر",
     pay: "إنستا باي",
@@ -505,7 +521,10 @@ const en: Messages = {
     tracksBody: "Open a track to filter its courses. Data analysis is not data science, and each track stands on its own.",
     coursesEyebrow: "Courses",
     coursesTitle: "Online or in the hall",
-    shown: "Eight courses from different tracks are open. The rest are behind “show the rest”. Nothing is removed.",
+    shownAllPreview: "Eight courses from different tracks are open. The rest are behind “show the rest”. Nothing is removed.",
+    shownAllFull: "Every course is open.",
+    shownTrackPreview: "The first courses in this track are open. The rest are behind “show the rest”.",
+    shownTrackFull: "Every course in the selected track is open.",
     hours: "hours",
     price: "Price",
     pay: "InstaPay",
