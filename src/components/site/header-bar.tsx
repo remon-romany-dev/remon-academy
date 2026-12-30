@@ -17,7 +17,7 @@ export function HeaderBar({ locale, m }: { locale: Locale; m: Messages }) {
   const links = [
     { href: "/goals", label: m.nav.goals },
     { href: "/diplomas", label: m.nav.diplomas },
-    { href: "/#courses", label: m.nav.courses },
+    { href: "/courses", label: m.nav.courses },
     { href: "/kids", label: m.nav.kids },
     { href: "/account", label: m.nav.account },
   ];
@@ -62,7 +62,7 @@ export function HeaderBar({ locale, m }: { locale: Locale; m: Messages }) {
         <div className="flex items-center gap-2">
           {language}
           <Link
-            href="/#courses"
+            href="/courses"
             className="hidden min-h-12 items-center rounded-full bg-accent px-6 text-[0.95rem] font-bold text-accent-ink transition-transform hover:scale-105 sm:inline-flex"
           >
             {m.nav.coursesCta}
@@ -100,7 +100,7 @@ export function HeaderBar({ locale, m }: { locale: Locale; m: Messages }) {
           ))}
         </nav>
         <Link
-          href="/#courses"
+          href="/courses"
           onClick={() => setOpen(false)}
           className="mt-8 flex min-h-14 items-center justify-center rounded-full bg-accent text-lg font-bold text-accent-ink"
         >

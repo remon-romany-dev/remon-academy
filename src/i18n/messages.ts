@@ -24,6 +24,8 @@ export type Messages = {
     tracksBody: string;
     coursesEyebrow: string;
     coursesTitle: string;
+    listingTitle: string;
+    listingNote: string;
     shownAllPreview: string;
     shownAllFull: string;
     shownTrackPreview: string;
@@ -223,6 +225,8 @@ const ar: Messages = {
     tracksBody: "اضغط على المسار اللي يشدّك. تحليل البيانات غير علم البيانات، وكل مسار غير التاني.",
     coursesEyebrow: "الكورسات",
     coursesTitle: "أونلاين أو في القاعة",
+    listingTitle: "كل الكورسات",
+    listingNote: "كل الكورسات ظاهرة. اختار مسار لو عايز تصفّي القائمة.",
     shownAllPreview: "ظاهر 8 من مسارات مختلفة. الباقي بزرار «اعرض الباقي»، ومفيش كورس اتشال.",
     shownAllFull: "ظاهر كل الكورسات.",
     shownTrackPreview: "ظاهر أول كورسات المسار. الباقي بزرار «اعرض الباقي».",
@@ -521,6 +525,8 @@ const en: Messages = {
     tracksBody: "Open a track to filter its courses. Data analysis is not data science, and each track stands on its own.",
     coursesEyebrow: "Courses",
     coursesTitle: "Online or in the hall",
+    listingTitle: "All courses",
+    listingNote: "Every course is open. Choose a track if you want to narrow the list.",
     shownAllPreview: "Eight courses from different tracks are open. The rest are behind “show the rest”. Nothing is removed.",
     shownAllFull: "Every course is open.",
     shownTrackPreview: "The first courses in this track are open. The rest are behind “show the rest”.",

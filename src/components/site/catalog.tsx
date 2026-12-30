@@ -175,7 +175,7 @@ function previewFlags(courses: { slug: string; track: TrackId }[]): Map<string, 
   );
 }
 
-export async function Catalog() {
+export async function Catalog({ listing = false }: { listing?: boolean }) {
   const locale = await getLocale();
   const m = messages[locale];
   const now = await requestNow();
@@ -184,37 +184,50 @@ export async function Catalog() {
   const pills = [{ id: "all" as const, title: locale === "ar" ? "الكل" : "All", hue: 145 }, ...tracks.map(({ id, title, hue }) => ({ id, title, hue }))];
   const ask = locale === "ar" ? "اسأل عن المسار على واتساب" : "Ask about this track on WhatsApp";
   const flags = previewFlags(courses);
-  const hiddenOnOpen = courses.some((course) => flags.get(course.slug)?.restAll || flags.get(course.slug)?.restTrack);
+  const preview = !listing;
+  const hiddenOnOpen = preview && courses.some((course) => flags.get(course.slug)?.restAll || flags.get(course.slug)?.restTrack);
+  const CourseHeading = listing ? "h1" : "h2";
+  const filterPrefix = listing ? "list-" : "";
+  const sectionId = listing ? "course-list" : "courses";
+  const restId = listing ? "list-show-rest" : "show-rest";
   return (
     <>
-      <section id="tracks" className="defer mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
-        <Reveal className="mb-12 max-w-2xl">
-          <p className="mb-3 text-base font-bold text-accent">{m.catalog.tracksEyebrow}</p>
-          <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.tracksTitle}</h2>
-          <p className="mt-4 text-lg leading-8 text-muted">{m.catalog.tracksBody}</p>
-        </Reveal>
-        <div className="grid gap-4 lg:grid-cols-6">
-          {tracks.map((track, index) => (
-            <TrackCard key={track.id} track={track} index={index} count={courses.filter((course) => course.track === track.id).length} ask={ask} locale={locale} />
-          ))}
-        </div>
-      </section>
+      {listing ? null : (
+        <section id="tracks" className="defer mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
+          <Reveal className="mb-12 max-w-2xl">
+            <p className="mb-3 text-base font-bold text-accent">{m.catalog.tracksEyebrow}</p>
+            <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.tracksTitle}</h2>
+            <p className="mt-4 text-lg leading-8 text-muted">{m.catalog.tracksBody}</p>
+          </Reveal>
+          <div className="grid gap-4 lg:grid-cols-6">
+            {tracks.map((track, index) => (
+              <TrackCard key={track.id} track={track} index={index} count={courses.filter((course) => course.track === track.id).length} ask={ask} locale={locale} />
+            ))}
+          </div>
+        </section>
+      )}
 
-      <section id="courses" className="courses defer relative border-t border-line bg-surface/40">
+      <section id={sectionId} className={`courses relative border-t border-line bg-surface/40 ${listing ? "" : "defer"}`}>
         {pills.map((pill) => (
-          <span key={pill.id} id={`f-${pill.id}`} className="f-anchor absolute top-0" aria-hidden />
+          <span key={pill.id} id={`${filterPrefix}f-${pill.id}`} className="f-anchor absolute top-0" aria-hidden />
         ))}
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
               <p className="mb-3 text-base font-bold text-accent">{m.catalog.coursesEyebrow}</p>
-              <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.coursesTitle}</h2>
-              <p className="shown-note mt-3 text-base text-muted">
-                <span className="shown-all-preview">{m.catalog.shownAllPreview}</span>
-                <span className="shown-all-full">{m.catalog.shownAllFull}</span>
-                <span className="shown-track-preview">{m.catalog.shownTrackPreview}</span>
-                <span className="shown-track-full">{m.catalog.shownTrackFull}</span>
-              </p>
+              <CourseHeading className="font-display text-4xl leading-tight font-black sm:text-5xl">
+                {listing ? m.catalog.listingTitle : m.catalog.coursesTitle}
+              </CourseHeading>
+              {listing ? (
+                <p className="mt-3 text-base text-muted">{m.catalog.listingNote}</p>
+              ) : (
+                <p className="shown-note mt-3 text-base text-muted">
+                  <span className="shown-all-preview">{m.catalog.shownAllPreview}</span>
+                  <span className="shown-all-full">{m.catalog.shownAllFull}</span>
+                  <span className="shown-track-preview">{m.catalog.shownTrackPreview}</span>
+                  <span className="shown-track-full">{m.catalog.shownTrackFull}</span>
+                </p>
+              )}
             </div>
             <p className="text-base text-muted">{courseCountLabel(courses.length, locale)}</p>
           </Reveal>
@@ -226,7 +239,7 @@ export async function Catalog() {
             {pills.map((pill) => (
               <a
                 key={pill.id}
-                href={`#f-${pill.id}`}
+                href={`#${filterPrefix}f-${pill.id}`}
                 data-pill={pill.id}
                 style={hueStyle(pill.hue)}
                 className="pill tc flex min-h-12 shrink-0 items-center rounded-full border border-line px-5 text-base font-bold text-muted transition-colors hover:border-[var(--tc-line)] hover:text-foreground"
@@ -236,9 +249,9 @@ export async function Catalog() {
             ))}
           </nav>
 
-          {hiddenOnOpen ? (
+          {hiddenOnOpen || listing ? (
             <>
-              <input id="show-rest" type="checkbox" className="show-rest-input" />
+              {preview ? <input id={restId} type="checkbox" className="show-rest-input" /> : null}
               <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {courses.map((course, index) => {
                   const track = tracks.find((item) => item.id === course.track) ?? trackById(course.track);
@@ -248,8 +261,8 @@ export async function Catalog() {
                     <article
                       key={course.slug}
                       data-track={course.track}
-                      {...(flag?.restAll ? { "data-rest-all": "" } : {})}
-                      {...(flag?.restTrack ? { "data-rest-track": "" } : {})}
+                      {...(preview && flag?.restAll ? { "data-rest-all": "" } : {})}
+                      {...(preview && flag?.restTrack ? { "data-rest-track": "" } : {})}
                       style={hueStyle(track.hue, { "--d": `${(index % 4) * 70}ms` } as CSSProperties)}
                       className="course spot tc card-in relative flex flex-col overflow-hidden rounded-3xl p-6"
                     >
@@ -308,10 +321,12 @@ export async function Catalog() {
                   );
                 })}
               </div>
-              <label htmlFor="show-rest" className="show-rest mx-auto mt-8 flex min-h-12 w-fit cursor-pointer items-center rounded-full bg-accent px-6 text-base font-bold text-accent-ink">
-                <span className="show-rest-more">{locale === "ar" ? "اعرض الباقي" : "Show the rest"}</span>
-                <span className="show-rest-less">{locale === "ar" ? "عرض أقل" : "Show less"}</span>
-              </label>
+              {preview ? (
+                <label htmlFor={restId} className="show-rest mx-auto mt-8 flex min-h-12 w-fit cursor-pointer items-center rounded-full bg-accent px-6 text-base font-bold text-accent-ink">
+                  <span className="show-rest-more">{locale === "ar" ? "اعرض الباقي" : "Show the rest"}</span>
+                  <span className="show-rest-less">{locale === "ar" ? "عرض أقل" : "Show less"}</span>
+                </label>
+              ) : null}
             </>
           ) : null}
           <p className="mt-8 text-sm text-muted">

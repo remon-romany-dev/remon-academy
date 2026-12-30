@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Cairo, IBM_Plex_Sans_Arabic, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
+import { HashScroll } from "@/components/site/hash-scroll";
 import { WhatsAppButton } from "@/components/site/whatsapp-button";
 import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { VisitPing } from "@/components/analytics/visit-ping";
@@ -100,10 +101,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
+      data-scroll-behavior="smooth"
       className={`${plex.variable} ${cairo.variable} ${mono.variable} h-full antialiased`}
     >
       <body className="min-h-full">
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <HashScroll />
+          {children}
+        </MotionProvider>
         <VisitPing />
         <WhatsAppButton />
         {process.env.NEXT_PUBLIC_GA_ID && /^G-[A-Z0-9]+$/i.test(process.env.NEXT_PUBLIC_GA_ID) ? (

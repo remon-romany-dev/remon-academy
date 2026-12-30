@@ -42,7 +42,7 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
   const session = await auth();
   const slug = String(formData.get("slug") ?? "");
   if (!/^[a-z0-9-]{2,80}$/.test(slug)) {
-    redirect("/#courses");
+    redirect("/courses");
   }
   if (!session?.user) {
     redirect(`/login?next=${encodeURIComponent(safeNextPath(`/checkout/${slug}`, "/"))}`);
@@ -62,7 +62,7 @@ export async function claimManualPayment(formData: FormData): Promise<void> {
   }
   const course = await prisma.course.findUnique({ where: { slug } });
   if (!course || !course.published) {
-    redirect("/#courses");
+    redirect("/courses");
   }
   const plan = installmentPlan(course.priceEgp);
   const requestedPart = String(formData.get("part") ?? "1") === "2" ? 2 : 1;
@@ -149,7 +149,7 @@ export async function startPaymob(formData: FormData): Promise<void> {
   const session = await auth();
   const slug = String(formData.get("slug") ?? "");
   if (!/^[a-z0-9-]{2,80}$/.test(slug)) {
-    redirect("/#courses");
+    redirect("/courses");
   }
   if (!session?.user) {
     redirect(`/login?next=${encodeURIComponent(`/checkout/${slug}`)}`);
@@ -167,7 +167,7 @@ export async function startPaymob(formData: FormData): Promise<void> {
   }
   const course = await prisma.course.findUnique({ where: { slug } });
   if (!course) {
-    redirect("/#courses");
+    redirect("/courses");
   }
   const payment = await prisma.payment.create({
     data: {

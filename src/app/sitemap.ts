@@ -9,6 +9,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const catalog = await getCatalog();
   return [
     { url: SITE_URL, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE_URL}/courses`, changeFrequency: "weekly", priority: 0.9 },
     ...catalog.map((course) => ({
       url: `${SITE_URL}/courses/${course.slug}`,
       changeFrequency: "monthly" as const,

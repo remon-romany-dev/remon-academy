@@ -125,7 +125,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: locale === "ar" ? "الرئيسية" : "Home", item: SITE_URL },
-          { "@type": "ListItem", position: 2, name: m.nav.courses, item: `${SITE_URL}/#courses` },
+          { "@type": "ListItem", position: 2, name: m.nav.courses, item: `${SITE_URL}/courses` },
           { "@type": "ListItem", position: 3, name: course.title, item: `${SITE_URL}/courses/${course.slug}` },
         ],
       },
@@ -152,7 +152,7 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
                 </li>
                 <li aria-hidden>/</li>
                 <li>
-                  <Link href="/#courses" className="inline-flex min-h-11 items-center hover:text-accent">
+                  <Link href="/courses" className="inline-flex min-h-11 items-center hover:text-accent">
                     {m.nav.courses}
                   </Link>
                 </li>

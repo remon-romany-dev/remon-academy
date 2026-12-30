@@ -35,7 +35,7 @@ export async function completeLesson(formData: FormData): Promise<void> {
   }
   const lesson = await prisma.lesson.findUnique({ where: { id: lessonId }, include: { course: true } });
   if (!lesson) {
-    redirect("/#courses");
+    redirect("/courses");
   }
   if (!lesson.isFree) {
     const enrollment = await prisma.enrollment.findUnique({

@@ -1,4 +1,5 @@
 ﻿import Image from "next/image";
+import Link from "next/link";
 import { HeroStage } from "@/components/site/hero-stage";
 import { Magnetic } from "@/components/ui/magnetic";
 import { getLocale } from "@/i18n/locale";
@@ -57,12 +58,12 @@ export async function Hero() {
                 <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </Magnetic>
-            <a
-              href="#courses"
+            <Link
+              href="/courses"
               className="inline-flex min-h-14 items-center rounded-full border border-line px-7 text-lg font-bold transition-colors hover:border-accent hover:text-accent"
             >
               {m.hero.courses}
-            </a>
+            </Link>
           </div>
           <div className="mt-10 flex items-center gap-4">
             <Image

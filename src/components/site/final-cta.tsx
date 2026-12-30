@@ -19,7 +19,7 @@ export async function FinalCta() {
           </p>
           <div className="mt-10 flex justify-center">
             <Magnetic
-              href="#courses"
+              href="/courses"
               className="inline-flex min-h-14 items-center rounded-full bg-accent-ink px-9 text-lg font-bold text-accent"
             >
               {m.cta}

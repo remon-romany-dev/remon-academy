@@ -141,7 +141,7 @@ export default async function AccountPage({
         {enrollments.length === 0 ? (
           <li className="rounded-3xl border border-line bg-surface p-6 text-base leading-7 text-muted">
             {tx("لسه مشتركتش في كورس.", "You have not joined a course yet.")}{" "}
-            <Link href="/#courses" className="font-bold text-accent">
+            <Link href="/courses" className="font-bold text-accent">
               {copy.nav.coursesCta}
             </Link>
           </li>

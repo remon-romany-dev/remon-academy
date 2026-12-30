@@ -22,7 +22,7 @@ export default async function NotFound() {
               {copy.home}
             </Link>
             <Link
-              href="/#courses"
+              href="/courses"
               className="inline-flex min-h-14 items-center rounded-full border border-line px-8 text-lg font-bold hover:border-accent hover:text-accent"
             >
               {copy.courses}
