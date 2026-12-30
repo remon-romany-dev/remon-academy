@@ -4,70 +4,113 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 let rememberedHash = "";
+let applying = false;
 
 function currentHashId() {
   return decodeURIComponent(window.location.hash.replace(/^#/, ""));
 }
 
 function visibleById(id: string) {
+  if (!id) {
+    return null;
+  }
   const nodes = document.querySelectorAll(`#${CSS.escape(id)}`);
   for (const node of nodes) {
     if (node instanceof HTMLElement && node.getClientRects().length > 0) {
       return node;
     }
   }
-  const fallback = document.getElementById(id);
-  return fallback instanceof HTMLElement ? fallback : null;
+  return null;
 }
 
-function restoreHashIfNeeded() {
-  const id = currentHashId();
-  if (id) {
-    rememberedHash = id;
-    return id;
-  }
-  if (!rememberedHash || !visibleById(rememberedHash)) {
-    rememberedHash = "";
-    return "";
-  }
+function pageUrl(hash = "") {
   const { pathname, search } = window.location;
-  history.replaceState(null, "", `${pathname}${search}#${rememberedHash}`);
-  return rememberedHash;
+  return `${pathname}${search}${hash}`;
+}
+
+function forceHash(id: string) {
+  const hash = `#${id}`;
+  if (window.location.hash === hash) {
+    history.replaceState(history.state, "", pageUrl());
+  }
+  window.location.hash = hash;
+}
+
+function shouldScroll(target: HTMLElement) {
+  const top = target.getBoundingClientRect().top;
+  return top < 72 || top > 220;
 }
 
 function activateHashTarget() {
-  const id = restoreHashIfNeeded();
+  if (applying) {
+    return false;
+  }
+  const urlId = currentHashId();
+  if (urlId) {
+    rememberedHash = urlId;
+  }
+  const id = urlId || rememberedHash;
   if (!id) {
     return false;
   }
   const target = visibleById(id);
   if (!target) {
+    if (!urlId) {
+      rememberedHash = "";
+    }
     return false;
   }
-  if (!target.matches(":target")) {
-    const hash = window.location.hash || `#${id}`;
-    const { pathname, search } = window.location;
-    history.replaceState(null, "", `${pathname}${search}`);
-    window.location.hash = hash;
+
+  applying = true;
+  try {
+    if (!urlId) {
+      history.replaceState(history.state, "", pageUrl(`#${id}`));
+    }
+    if (!target.matches(":target")) {
+      forceHash(id);
+    }
+    if (shouldScroll(target)) {
+      target.scrollIntoView({ block: "start" });
+    }
+    return target.matches(":target");
+  } finally {
+    applying = false;
   }
-  target.scrollIntoView({ block: "start" });
-  return target.matches(":target") || target.getClientRects().length > 0;
 }
 
 function scheduleHashActivation() {
   activateHashTarget();
-  return [80, 240, 600, 1200, 2400].map((delay) => window.setTimeout(activateHashTarget, delay));
+  return [50, 160, 400, 900, 1800].map((delay) => window.setTimeout(activateHashTarget, delay));
 }
 
 export function HashScroll() {
   const pathname = usePathname();
 
   useEffect(() => {
-    rememberedHash = currentHashId();
+    const urlId = currentHashId();
+    if (urlId) {
+      rememberedHash = urlId;
+    } else if (rememberedHash && !visibleById(rememberedHash)) {
+      rememberedHash = "";
+    }
 
     const timers = scheduleHashActivation();
+    let frame = 0;
     const observer = new MutationObserver(() => {
-      activateHashTarget();
+      if (frame) {
+        return;
+      }
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const id = currentHashId() || rememberedHash;
+        if (!id) {
+          return;
+        }
+        const target = visibleById(id);
+        if (!target || !currentHashId() || !target.matches(":target")) {
+          activateHashTarget();
+        }
+      });
     });
     observer.observe(document.body, { childList: true, subtree: true });
     const stop = window.setTimeout(() => observer.disconnect(), 4000);
@@ -86,7 +129,9 @@ export function HashScroll() {
         return;
       }
       rememberedHash = decodeURIComponent(url.hash.replace(/^#/, ""));
-      scheduleHashActivation();
+      window.setTimeout(() => {
+        scheduleHashActivation();
+      }, 0);
     };
 
     window.addEventListener("hashchange", onHashChange);
@@ -97,6 +142,9 @@ export function HashScroll() {
       timers.forEach((timer) => window.clearTimeout(timer));
       window.clearTimeout(stop);
       observer.disconnect();
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+      }
       window.removeEventListener("hashchange", onHashChange);
       window.removeEventListener("popstate", onHashChange);
       document.removeEventListener("click", onClick);
