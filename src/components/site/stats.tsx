@@ -1,12 +1,14 @@
 import { CountUp } from "@/components/ui/count-up";
 import { Reveal } from "@/components/ui/reveal";
 import { tracks } from "@/content/site";
+import { getCatalog } from "@/lib/catalog";
 import { getLocale } from "@/i18n/locale";
 import { messages } from "@/i18n/messages";
 
 export async function Stats() {
   const locale = await getLocale();
   const m = messages[locale].stats;
+  const courseCount = (await getCatalog()).length;
   return (
     <section aria-label={locale === "ar" ? "أرقام عن أكاديمية ريمون" : "Remon Academy figures"} className="border-y border-line bg-surface/50">
       <dl className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 px-5 py-10 md:px-8 lg:grid-cols-4">
@@ -29,9 +31,9 @@ export async function Stats() {
           </dd>
         </Reveal>
         <Reveal delay={270} className="flex flex-col-reverse px-2 text-center">
-          <dt className="mt-1 text-base text-muted">{m.modes}</dt>
+          <dt className="mt-1 text-base text-muted">{m.courses}</dt>
           <dd className="font-display text-5xl font-black text-accent sm:text-6xl">
-            <CountUp to={2} />
+            <CountUp to={courseCount} />
           </dd>
         </Reveal>
       </dl>

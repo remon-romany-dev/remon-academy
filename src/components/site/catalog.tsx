@@ -5,7 +5,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { PAYMENT, whatsappLink } from "@/content/contact";
 import { getCatalog } from "@/lib/catalog";
 import { groupSentence, requestNow } from "@/lib/meetings";
-import { formatEgp, trackById, tracks as catalogTracks, type Track, type TrackId } from "@/content/site";
+import { formatEgp, trackById, type Track, type TrackId } from "@/content/site";
 import { getLocale } from "@/i18n/locale";
 import { localizeCourse, localizeTracks } from "@/i18n/localize";
 import { messages } from "@/i18n/messages";
@@ -23,7 +23,10 @@ function courseCountLabel(count: number, locale: "ar" | "en"): string {
   if (count === 2) {
     return "كورسين";
   }
-  return `${count} كورسات`;
+  if (count >= 3 && count <= 10) {
+    return `${count} كورسات`;
+  }
+  return `${count} كورس`;
 }
 
 /** تخطيط الـ Bento: عرض كل كارت على الشاشة الكبيرة. */
@@ -70,21 +73,6 @@ const previewAll = [
   "ccna",
 ] as const;
 
-/** أول 8 جوه المسار الطويل. المسارات الأقصر تتعرض كاملة. */
-const previewTrack: Partial<Record<TrackId, readonly string[]>> = {
-  programming: [
-    "programming-fundamentals",
-    "frontend-react",
-    "fullstack-react-node",
-    "backend-nodejs",
-    "flutter",
-    "android-kotlin",
-    "qa-automation",
-    "wordpress",
-  ],
-  it: ["icdl", "pc-support", "network-fundamentals", "ccna", "cybersecurity-soc", "web-pentest", "embedded-systems", "iot"],
-};
-
 function TrackCard({
   track,
   index,
@@ -121,7 +109,7 @@ function TrackCard({
               </li>
             ))}
           </ul>
-          <a href={`#f-${track.id}`} className="mt-6 inline-flex items-center gap-2 text-base font-bold after:absolute after:inset-0 after:content-[''] lg:mt-auto lg:pt-6">
+          <Link href={`/courses#list-f-${track.id}`} className="mt-6 inline-flex items-center gap-2 text-base font-bold after:absolute after:inset-0 after:content-[''] lg:mt-auto lg:pt-6">
             {courseCountLabel(count, locale)}
             <svg
               width="18"
@@ -133,7 +121,7 @@ function TrackCard({
             >
               <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-          </a>
+          </Link>
           <a
             href={whatsappLink(
               locale === "ar" ? `أهلاً، عايز أعرف أنسب كورس في مسار ${track.title}` : `Hello, I want the right course in the ${track.title} track`,
@@ -156,61 +144,51 @@ function TrackCard({
   );
 }
 
-function previewFlags(courses: { slug: string; track: TrackId }[]): Map<string, { restAll: boolean; restTrack: boolean }> {
-  const lead = new Set<string>();
-  for (const track of catalogTracks) {
-    const inTrack = courses.filter((course) => course.track === track.id);
-    const preferred = (previewTrack[track.id] ?? []).filter((slug) => inTrack.some((course) => course.slug === slug));
-    const rest = inTrack.map((course) => course.slug).filter((slug) => !preferred.includes(slug));
-    for (const slug of [...preferred, ...rest].slice(0, 8)) {
-      lead.add(slug);
-    }
-  }
-  const featured = new Set<string>(previewAll);
-  return new Map(
-    courses.map((course) => [
-      course.slug,
-      { restAll: !featured.has(course.slug), restTrack: !lead.has(course.slug) },
-    ]),
+export async function CatalogTracks() {
+  const locale = await getLocale();
+  const m = messages[locale];
+  const courses = await getCatalog();
+  const tracks = localizeTracks(locale);
+  const ask = locale === "ar" ? "اسأل عن المسار على واتساب" : "Ask about this track on WhatsApp";
+  return (
+    <section id="tracks" className="defer mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
+      <Reveal className="mb-12 max-w-2xl">
+        <p className="mb-3 text-base font-bold text-accent">{m.catalog.tracksEyebrow}</p>
+        <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.tracksTitle}</h2>
+        <p className="mt-4 text-lg leading-8 text-muted">{m.catalog.tracksBody}</p>
+      </Reveal>
+      <div className="grid gap-4 lg:grid-cols-6">
+        {tracks.map((track, index) => (
+          <TrackCard key={track.id} track={track} index={index} count={courses.filter((course) => course.track === track.id).length} ask={ask} locale={locale} />
+        ))}
+      </div>
+    </section>
   );
 }
 
-export async function Catalog({ listing = false }: { listing?: boolean }) {
+export async function Catalog({ listing = false, preview = false }: { listing?: boolean; preview?: boolean }) {
   const locale = await getLocale();
   const m = messages[locale];
   const now = await requestNow();
-  const courses = (await getCatalog()).map((course) => localizeCourse(course, locale));
+  const catalog = (await getCatalog()).map((course) => localizeCourse(course, locale));
+  const courses = preview
+    ? previewAll.flatMap((slug) => {
+        const course = catalog.find((item) => item.slug === slug);
+        return course ? [course] : [];
+      })
+    : catalog;
   const tracks = localizeTracks(locale);
   const pills = [{ id: "all" as const, title: locale === "ar" ? "الكل" : "All", hue: 145 }, ...tracks.map(({ id, title, hue }) => ({ id, title, hue }))];
-  const ask = locale === "ar" ? "اسأل عن المسار على واتساب" : "Ask about this track on WhatsApp";
-  const flags = previewFlags(courses);
-  const preview = !listing;
-  const hiddenOnOpen = preview && courses.some((course) => flags.get(course.slug)?.restAll || flags.get(course.slug)?.restTrack);
   const CourseHeading = listing ? "h1" : "h2";
   const filterPrefix = listing ? "list-" : "";
   const sectionId = listing ? "course-list" : "courses";
-  const restId = listing ? "list-show-rest" : "show-rest";
   return (
-    <>
-      {listing ? null : (
-        <section id="tracks" className="defer mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
-          <Reveal className="mb-12 max-w-2xl">
-            <p className="mb-3 text-base font-bold text-accent">{m.catalog.tracksEyebrow}</p>
-            <h2 className="font-display text-4xl leading-tight font-black sm:text-5xl">{m.catalog.tracksTitle}</h2>
-            <p className="mt-4 text-lg leading-8 text-muted">{m.catalog.tracksBody}</p>
-          </Reveal>
-          <div className="grid gap-4 lg:grid-cols-6">
-            {tracks.map((track, index) => (
-              <TrackCard key={track.id} track={track} index={index} count={courses.filter((course) => course.track === track.id).length} ask={ask} locale={locale} />
-            ))}
-          </div>
-        </section>
-      )}
-
       <section id={sectionId} className={`courses relative border-t border-line bg-surface/40 ${listing ? "" : "defer"}`}>
-        {pills.map((pill) => (
-          <span key={pill.id} id={`${filterPrefix}f-${pill.id}`} className="f-anchor absolute top-0" aria-hidden />
-        ))}
+        {listing
+          ? pills.map((pill) => (
+              <span key={pill.id} id={`${filterPrefix}f-${pill.id}`} className="f-anchor absolute top-0" aria-hidden />
+            ))
+          : null}
         <div className="mx-auto max-w-7xl px-5 py-20 md:px-8 lg:py-28">
           <Reveal className="mb-8 flex flex-wrap items-end justify-between gap-6">
             <div className="max-w-2xl">
@@ -221,51 +199,42 @@ export async function Catalog({ listing = false }: { listing?: boolean }) {
               {listing ? (
                 <p className="mt-3 text-base text-muted">{m.catalog.listingNote}</p>
               ) : (
-                <p className="shown-note mt-3 text-base text-muted">
-                  <span className="shown-all-preview">{m.catalog.shownAllPreview}</span>
-                  <span className="shown-all-full">{m.catalog.shownAllFull}</span>
-                  <span className="shown-track-preview">{m.catalog.shownTrackPreview}</span>
-                  <span className="shown-track-full">{m.catalog.shownTrackFull}</span>
-                </p>
+                <p className="mt-3 text-base text-muted">{m.catalog.shownAllPreview}</p>
               )}
             </div>
-            <p className="text-base text-muted">{courseCountLabel(courses.length, locale)}</p>
+            <p className="text-base text-muted">{courseCountLabel(preview ? catalog.length : courses.length, locale)}</p>
           </Reveal>
 
-          <nav
-            aria-label={locale === "ar" ? "فلترة الكورسات حسب المسار" : "Filter courses by track"}
-            className="-mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:flex-wrap md:px-0"
-          >
-            {pills.map((pill) => (
-              <a
-                key={pill.id}
-                href={`#${filterPrefix}f-${pill.id}`}
-                data-pill={pill.id}
-                style={hueStyle(pill.hue)}
-                className="pill tc flex min-h-12 shrink-0 items-center rounded-full border border-line px-5 text-base font-bold text-muted transition-colors hover:border-[var(--tc-line)] hover:text-foreground"
-              >
-                {pill.title}
-              </a>
-            ))}
-          </nav>
+          {listing ? (
+            <nav
+              aria-label={locale === "ar" ? "فلترة الكورسات حسب المسار" : "Filter courses by track"}
+              className="-mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:flex-wrap md:px-0"
+            >
+              {pills.map((pill) => (
+                <a
+                  key={pill.id}
+                  href={`#${filterPrefix}f-${pill.id}`}
+                  data-pill={pill.id}
+                  style={hueStyle(pill.hue)}
+                  className="pill tc flex min-h-12 shrink-0 items-center rounded-full border border-line px-5 text-base font-bold text-muted transition-colors hover:border-[var(--tc-line)] hover:text-foreground"
+                >
+                  {pill.title}
+                </a>
+              ))}
+            </nav>
+          ) : null}
 
-          {hiddenOnOpen || listing ? (
-            <>
-              {preview ? <input id={restId} type="checkbox" className="show-rest-input" /> : null}
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {courses.map((course, index) => {
-                  const track = tracks.find((item) => item.id === course.track) ?? trackById(course.track);
-                  const flag = flags.get(course.slug);
-                  const nextGroup = groupSentence({ ...course, now, locale });
-                  return (
-                    <article
-                      key={course.slug}
-                      data-track={course.track}
-                      {...(preview && flag?.restAll ? { "data-rest-all": "" } : {})}
-                      {...(preview && flag?.restTrack ? { "data-rest-track": "" } : {})}
-                      style={hueStyle(track.hue, { "--d": `${(index % 4) * 70}ms` } as CSSProperties)}
-                      className="course spot tc card-in relative flex flex-col overflow-hidden rounded-3xl p-6"
-                    >
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {courses.map((course, index) => {
+              const track = tracks.find((item) => item.id === course.track) ?? trackById(course.track);
+              const nextGroup = groupSentence({ ...course, now, locale });
+              return (
+                <article
+                  key={course.slug}
+                  data-track={course.track}
+                  style={hueStyle(track.hue, { "--d": `${(index % 4) * 70}ms` } as CSSProperties)}
+                  className="course spot tc card-in relative flex flex-col overflow-hidden rounded-3xl p-6"
+                >
                   <span
                     aria-hidden
                     className="font-display pointer-events-none absolute -top-3 end-4 text-8xl leading-none font-black text-[var(--tc)] opacity-[0.12]"
@@ -317,17 +286,19 @@ export async function Catalog({ listing = false }: { listing?: boolean }) {
                       </svg>
                     </span>
                   </div>
-                    </article>
-                  );
-                })}
-              </div>
-              {preview ? (
-                <label htmlFor={restId} className="show-rest mx-auto mt-8 flex min-h-12 w-fit cursor-pointer items-center rounded-full bg-accent px-6 text-base font-bold text-accent-ink">
-                  <span className="show-rest-more">{locale === "ar" ? "اعرض الباقي" : "Show the rest"}</span>
-                  <span className="show-rest-less">{locale === "ar" ? "عرض أقل" : "Show less"}</span>
-                </label>
-              ) : null}
-            </>
+                </article>
+              );
+            })}
+          </div>
+          {preview ? (
+            <p className="mt-10 text-center">
+              <Link
+                href="/courses"
+                className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 text-base font-bold text-accent-ink"
+              >
+                {m.catalog.seeAll}
+              </Link>
+            </p>
           ) : null}
           <p className="mt-8 text-sm text-muted">
             {locale === "ar"
@@ -336,6 +307,5 @@ export async function Catalog({ listing = false }: { listing?: boolean }) {
           </p>
         </div>
       </section>
-    </>
   );
 }

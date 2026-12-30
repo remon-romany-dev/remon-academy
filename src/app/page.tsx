@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Catalog } from "@/components/site/catalog";
+import { Catalog, CatalogTracks } from "@/components/site/catalog";
 import { ContactSection } from "@/components/site/contact-section";
 import { Faq } from "@/components/site/faq";
 import { Testimonials } from "@/components/site/testimonials";
@@ -107,7 +107,8 @@ export default async function HomePage() {
         <Hero />
         <Stats />
         <StartPaths />
-        <Catalog />
+        <CatalogTracks />
+        <Catalog preview />
         <Bundles />
         <HowItWorks />
         <Instructor />

@@ -50,7 +50,7 @@ export async function Hero() {
           </ul>
           <div className="mt-9 flex flex-wrap items-center gap-4">
             <Magnetic
-              href="#tracks"
+              href="#start"
               className="inline-flex min-h-14 items-center gap-3 rounded-full bg-accent px-8 text-lg font-bold text-accent-ink shadow-[0_12px_40px_-8px_oklch(0.88_0.23_140/0.55)]"
             >
               {m.hero.path}

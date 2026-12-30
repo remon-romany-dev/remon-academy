@@ -15,8 +15,8 @@ export type Messages = {
     courses: string;
     founderRole: string;
   };
-  stats: { years: string; projects: string; tracks: string; modes: string };
-  paths: { eyebrow: string; title: string; see: string; kids: string };
+  stats: { years: string; projects: string; tracks: string; courses: string };
+  paths: { eyebrow: string; title: string; see: string; kids: string; startFrom: string; chooseField: string };
   bundles: { eyebrow: string; title: string; save: string; book: string; currency: string };
   catalog: {
     tracksEyebrow: string;
@@ -26,6 +26,7 @@ export type Messages = {
     coursesTitle: string;
     listingTitle: string;
     listingNote: string;
+    seeAll: string;
     shownAllPreview: string;
     shownAllFull: string;
     shownTrackPreview: string;
@@ -216,18 +217,19 @@ const ar: Messages = {
     courses: "شوف الكورسات",
     founderRole: "مؤسس الأكاديمية · مسار البرمجة",
   },
-  stats: { years: "سنين خبرة في السوق", projects: "مشروع اتسلّم لعملاء", tracks: "مسارات تعلّم", modes: "أونلاين أو في القاعة" },
-  paths: { eyebrow: "طريق الشغل", title: "اختار وضعك، مش كل الكورسات", see: "شوف الطريق", kids: "كورسات الأطفال" },
+  stats: { years: "سنين خبرة في السوق", projects: "مشروع اتسلّم لعملاء", tracks: "مسارات تعلّم", courses: "كورس متاح" },
+  paths: { eyebrow: "طريق الشغل", title: "اختار وضعك، مش كل الكورسات", see: "شوف الطريق", kids: "كورسات الأطفال", startFrom: "تبدأ من", chooseField: "اختار مجال" },
   bundles: { eyebrow: "دبلومات", title: "باقة كورسات، بخصم واضح", save: "توفر", book: "احجز الدبلومة على واتساب", currency: "ج.م" },
   catalog: {
     tracksEyebrow: "المسارات",
     tracksTitle: "سبع مسارات، وكل واحد ليه مدرّبه",
-    tracksBody: "اضغط على المسار اللي يشدّك. تحليل البيانات غير علم البيانات، وكل مسار غير التاني.",
+    tracksBody: "افتح المسار اللي يشدّك تشوف كورساته. تحليل البيانات غير علم البيانات، وكل مسار غير التاني.",
     coursesEyebrow: "الكورسات",
     coursesTitle: "أونلاين أو في القاعة",
     listingTitle: "كل الكورسات",
     listingNote: "كل الكورسات ظاهرة. اختار مسار لو عايز تصفّي القائمة.",
-    shownAllPreview: "ظاهر 8 من مسارات مختلفة. الباقي بزرار «اعرض الباقي»، ومفيش كورس اتشال.",
+    seeAll: "شوف كل الكورسات",
+    shownAllPreview: "ظاهر 8 كورسات مختارة من مسارات مختلفة. القائمة الكاملة في صفحة الكورسات.",
     shownAllFull: "ظاهر كل الكورسات.",
     shownTrackPreview: "ظاهر أول كورسات المسار. الباقي بزرار «اعرض الباقي».",
     shownTrackFull: "ظاهر كل كورسات المسار المختار.",
@@ -516,18 +518,19 @@ const en: Messages = {
     courses: "See courses",
     founderRole: "Founder · programming track",
   },
-  stats: { years: "Years in the market", projects: "Client projects delivered", tracks: "Learning tracks", modes: "Online or in the hall" },
-  paths: { eyebrow: "Career paths", title: "Pick where you are, not every course", see: "See the path", kids: "Kids courses" },
+  stats: { years: "Years in the market", projects: "Client projects delivered", tracks: "Learning tracks", courses: "Courses available" },
+  paths: { eyebrow: "Career paths", title: "Pick where you are, not every course", see: "See the path", kids: "Kids courses", startFrom: "Start with", chooseField: "Choose a field" },
   bundles: { eyebrow: "Diplomas", title: "A course bundle, with a clear discount", save: "Save", book: "Book the diploma on WhatsApp", currency: "EGP" },
   catalog: {
     tracksEyebrow: "Tracks",
     tracksTitle: "Seven tracks, each with its own instructor",
-    tracksBody: "Open a track to filter its courses. Data analysis is not data science, and each track stands on its own.",
+    tracksBody: "Open a track to see its courses. Data analysis is not data science, and each track stands on its own.",
     coursesEyebrow: "Courses",
     coursesTitle: "Online or in the hall",
     listingTitle: "All courses",
     listingNote: "Every course is open. Choose a track if you want to narrow the list.",
-    shownAllPreview: "Eight courses from different tracks are open. The rest are behind “show the rest”. Nothing is removed.",
+    seeAll: "See all courses",
+    shownAllPreview: "Eight selected courses from different tracks. The full list is on the courses page.",
     shownAllFull: "Every course is open.",
     shownTrackPreview: "The first courses in this track are open. The rest are behind “show the rest”.",
     shownTrackFull: "Every course in the selected track is open.",

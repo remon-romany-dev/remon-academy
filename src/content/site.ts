@@ -30,11 +30,11 @@ export const tracks: Track[] = [
     tags: ["React", "Flutter", "Android", "Laravel"],
   },
   {
-    id: "it",
-    title: "IT وشبكات",
-    line: "حاسب ودعم فني وشبكات من الأساس لحد CCNA",
-    hue: 175,
-    tags: ["ICDL", "دعم", "CCNA", "أمن"],
+    id: "ai",
+    title: "ذكاء اصطناعي",
+    line: "أدوات وأتمتة بتختصر شغلك كله",
+    hue: 255,
+    tags: ["Prompting", "GenAI", "Agents"],
   },
   {
     id: "design",
@@ -51,11 +51,11 @@ export const tracks: Track[] = [
     tags: ["سوشيال", "محتوى", "إعلانات", "SEO"],
   },
   {
-    id: "ai",
-    title: "ذكاء اصطناعي",
-    line: "أدوات وأتمتة بتختصر شغلك كله",
-    hue: 255,
-    tags: ["Prompting", "GenAI", "Agents"],
+    id: "it",
+    title: "IT وشبكات",
+    line: "حاسب ودعم فني وشبكات من الأساس لحد CCNA",
+    hue: 175,
+    tags: ["ICDL", "دعم", "CCNA", "أمن"],
   },
   {
     id: "data-analysis",
