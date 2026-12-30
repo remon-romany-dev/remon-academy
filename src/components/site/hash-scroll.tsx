@@ -10,13 +10,29 @@ function currentHashId() {
   return decodeURIComponent(window.location.hash.replace(/^#/, ""));
 }
 
+function isShown(node: HTMLElement) {
+  let current: HTMLElement | null = node;
+  while (current) {
+    if (getComputedStyle(current).display === "none") {
+      return false;
+    }
+    current = current.parentElement;
+  }
+  return true;
+}
+
 function visibleById(id: string) {
   if (!id) {
     return null;
   }
   const nodes = document.querySelectorAll(`#${CSS.escape(id)}`);
   for (const node of nodes) {
-    if (node instanceof HTMLElement && node.getClientRects().length > 0) {
+    if (node instanceof HTMLElement && node.getClientRects().length > 0 && isShown(node)) {
+      return node;
+    }
+  }
+  for (const node of nodes) {
+    if (node instanceof HTMLElement && isShown(node)) {
       return node;
     }
   }
@@ -55,9 +71,6 @@ function activateHashTarget() {
   }
   const target = visibleById(id);
   if (!target) {
-    if (!urlId) {
-      rememberedHash = "";
-    }
     return false;
   }
 
@@ -80,7 +93,7 @@ function activateHashTarget() {
 
 function scheduleHashActivation() {
   activateHashTarget();
-  return [50, 160, 400, 900, 1800].map((delay) => window.setTimeout(activateHashTarget, delay));
+  return [50, 160, 400, 900, 1800, 2800].map((delay) => window.setTimeout(activateHashTarget, delay));
 }
 
 export function HashScroll() {
@@ -90,7 +103,7 @@ export function HashScroll() {
     const urlId = currentHashId();
     if (urlId) {
       rememberedHash = urlId;
-    } else if (rememberedHash && !visibleById(rememberedHash)) {
+    } else if (rememberedHash && !document.getElementById(rememberedHash)) {
       rememberedHash = "";
     }
 
@@ -113,10 +126,13 @@ export function HashScroll() {
       });
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    const stop = window.setTimeout(() => observer.disconnect(), 4000);
+    const stop = window.setTimeout(() => observer.disconnect(), 4500);
 
     const onHashChange = () => {
-      rememberedHash = currentHashId();
+      const id = currentHashId();
+      if (id) {
+        rememberedHash = id;
+      }
       activateHashTarget();
     };
     const onClick = (event: MouseEvent) => {
