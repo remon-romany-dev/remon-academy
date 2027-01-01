@@ -188,8 +188,6 @@ export type Messages = {
     seats: string;
     seatsFull: string;
     progress: string;
-    nowModule: string;
-    doneModule: string;
     liveTitle: string;
     liveBody: string;
     recording: string;
@@ -490,8 +488,6 @@ const ar: Messages = {
     seats: "فاضل {left} من {seats} مقعد",
     seatsFull: "المقاعد اكتملت",
     progress: "الحصة {current} من {total}",
-    nowModule: "الدفعة هنا",
-    doneModule: "اتعملت",
     liveTitle: "الحصة المباشرة",
     liveBody: "الدفعة ماشية. الحصة الجاية {when} على Google Meet أو في القاعة.",
     recording: "كل حصة بتتسجل، والتسجيل بيظهر في الدرس بعد ما الحصة تخلص.",
@@ -796,8 +792,6 @@ const en: Messages = {
     seats: "{left} of {seats} seats left",
     seatsFull: "Seats are full",
     progress: "Class {current} of {total}",
-    nowModule: "Batch is here",
-    doneModule: "Done",
     liveTitle: "Live class",
     liveBody: "The batch is underway. The next class is {when} on Google Meet or in the hall.",
     recording: "Every class is recorded, and the recording appears in the lesson after the class ends.",

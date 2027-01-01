@@ -262,21 +262,13 @@ export default async function CoursePage(props: PageProps<"/courses/[slug]">) {
               <h2 className="font-display text-3xl font-black sm:text-4xl">{m.course.syllabus}</h2>
               <ol className="mt-6 space-y-3">
                 {course.modules.map((item, index) => (
-                  <li
-                    key={item}
-                    className={`flex items-start gap-4 rounded-2xl border bg-surface p-4 pe-6 ${index === cohort.moduleIndex ? "border-[var(--tc-line)]" : "border-line"}`}
-                  >
+                  <li key={item} className="flex items-start gap-4 rounded-2xl border border-line bg-surface p-4 pe-6">
                     <span className="font-display flex size-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tc-soft)] text-xl font-black text-[var(--tc)]">
                       {index + 1}
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-3">
                         <span className="text-lg font-bold">{item}</span>
-                        {index < cohort.moduleIndex ? (
-                          <span className="ms-auto shrink-0 text-sm font-bold text-muted">{m.cohort.doneModule}</span>
-                        ) : index === cohort.moduleIndex ? (
-                          <span className="ms-auto shrink-0 rounded-full bg-[var(--tc-soft)] px-3 py-1 text-sm font-bold text-[var(--tc)]">{m.cohort.nowModule}</span>
-                        ) : null}
                       </div>
                       {course.moduleDetails?.[index] ? (
                         <div className="mt-4 space-y-3 text-sm leading-7">
