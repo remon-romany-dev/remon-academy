@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import { Catalog } from "@/components/site/catalog";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
+import { TrackHashRedirect } from "@/components/site/track-hash-redirect";
+import { trackFromQuery } from "@/content/site";
 import { getLocale } from "@/i18n/locale";
 
 export const instant = false;
@@ -19,7 +21,20 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function CoursesPage() {
+async function CourseListing({
+  searchParams,
+}: {
+  searchParams: Promise<{ track?: string | string[] }>;
+}) {
+  const track = trackFromQuery((await searchParams).track);
+  return <Catalog listing track={track} />;
+}
+
+export default async function CoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ track?: string | string[] }>;
+}) {
   const locale = await getLocale();
   return (
     <>
@@ -32,7 +47,8 @@ export default async function CoursesPage() {
             </p>
           }
         >
-          <Catalog listing />
+          <TrackHashRedirect />
+          <CourseListing searchParams={searchParams} />
         </Suspense>
       </main>
       <SiteFooter />

@@ -24,7 +24,7 @@ export async function SiteFooter() {
           <ul className="space-y-1">
             {tracks.map((track) => (
               <li key={track.id}>
-                <Link href={`/courses#list-f-${track.id}`} className={linkClass}>
+                <Link href={`/courses?track=${track.id}`} className={linkClass}>
                   {track.title}
                 </Link>
               </li>

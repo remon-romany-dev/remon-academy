@@ -4,6 +4,8 @@ import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 
 let rememberedHash = "";
+let pendingPath = "";
+let pendingHash = "";
 let applying = false;
 
 function currentHashId() {
@@ -93,7 +95,7 @@ function activateHashTarget() {
 
 function scheduleHashActivation() {
   activateHashTarget();
-  return [50, 160, 400, 900, 1800, 2800].map((delay) => window.setTimeout(activateHashTarget, delay));
+  return [50, 160, 400, 900, 1800, 2800, 4500, 7000, 10000, 15000].map((delay) => window.setTimeout(activateHashTarget, delay));
 }
 
 export function HashScroll() {
@@ -103,8 +105,14 @@ export function HashScroll() {
     const urlId = currentHashId();
     if (urlId) {
       rememberedHash = urlId;
+      pendingHash = urlId;
+      pendingPath = window.location.pathname;
+    } else if (pendingHash && pendingPath === window.location.pathname) {
+      rememberedHash = pendingHash;
     } else if (rememberedHash && !document.getElementById(rememberedHash)) {
       rememberedHash = "";
+      pendingHash = "";
+      pendingPath = "";
     }
 
     const timers = scheduleHashActivation();
@@ -126,7 +134,7 @@ export function HashScroll() {
       });
     });
     observer.observe(document.body, { childList: true, subtree: true });
-    const stop = window.setTimeout(() => observer.disconnect(), 4500);
+    const stop = window.setTimeout(() => observer.disconnect(), 16000);
 
     const onHashChange = () => {
       const id = currentHashId();
@@ -141,10 +149,18 @@ export function HashScroll() {
         return;
       }
       const url = new URL(link.href, window.location.href);
-      if (url.origin !== window.location.origin || !url.hash) {
+      if (url.origin !== window.location.origin) {
+        return;
+      }
+      if (!url.hash) {
+        rememberedHash = "";
+        pendingHash = "";
+        pendingPath = "";
         return;
       }
       rememberedHash = decodeURIComponent(url.hash.replace(/^#/, ""));
+      pendingHash = rememberedHash;
+      pendingPath = url.pathname;
       window.setTimeout(() => {
         scheduleHashActivation();
       }, 0);

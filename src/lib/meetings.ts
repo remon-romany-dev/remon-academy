@@ -52,29 +52,63 @@ export function parseCairoDateTime(value: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-export function cairoInputValue(date: Date): string {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Africa/Cairo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-  return `${part("year")}-${part("month")}-${part("day")}T${part("hour")}:${part("minute")}`;
-}
+const cairoStampFormatter = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Cairo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
 
-export function formatCairo(date: Date, locale: Locale = "ar"): string {
-  return new Intl.DateTimeFormat(locale === "ar" ? "ar-EG" : "en-GB", {
+const cairoDayFormatter = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Africa/Cairo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+  weekday: "short",
+});
+
+const cairoClockFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+const sentenceFormatters: Record<Locale, Intl.DateTimeFormat> = {
+  ar: new Intl.DateTimeFormat("ar-EG", {
     timeZone: "Africa/Cairo",
     weekday: "long",
     day: "numeric",
     month: "long",
     hour: "numeric",
     minute: "2-digit",
-  }).format(date);
+  }),
+  en: new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Cairo",
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "numeric",
+    minute: "2-digit",
+  }),
+};
+
+const cairoInstantCache = new Map<string, number>();
+
+function partValue(parts: Intl.DateTimeFormatPart[], type: Intl.DateTimeFormatPartTypes) {
+  return parts.find((item) => item.type === type)?.value ?? "";
+}
+
+export function cairoInputValue(date: Date): string {
+  const parts = cairoStampFormatter.formatToParts(date);
+  return `${partValue(parts, "year")}-${partValue(parts, "month")}-${partValue(parts, "day")}T${partValue(parts, "hour")}:${partValue(parts, "minute")}`;
+}
+
+export function formatCairo(date: Date, locale: Locale = "ar"): string {
+  return sentenceFormatters[locale].format(date);
 }
 
 const WEEKDAY: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
@@ -141,23 +175,21 @@ export function slotsForCourse(slug: string): Slot[] {
 }
 
 function cairoDay(date: Date): { year: number; month: number; day: number; weekday: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Africa/Cairo",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    weekday: "short",
-  }).formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
+  const parts = cairoDayFormatter.formatToParts(date);
   return {
-    year: Number(part("year")),
-    month: Number(part("month")),
-    day: Number(part("day")),
-    weekday: WEEKDAY[part("weekday")] ?? 0,
+    year: Number(partValue(parts, "year")),
+    month: Number(partValue(parts, "month")),
+    day: Number(partValue(parts, "day")),
+    weekday: WEEKDAY[partValue(parts, "weekday")] ?? 0,
   };
 }
 
 function atCairo(year: number, month: number, day: number, hour: number, minute: number): Date {
+  const key = `${year}-${month}-${day}-${hour}-${minute}`;
+  const cached = cairoInstantCache.get(key);
+  if (cached !== undefined) {
+    return new Date(cached);
+  }
   const pad = (value: number) => String(value).padStart(2, "0");
   const stamp = `${year}-${pad(month)}-${pad(day)}T${pad(hour)}:${pad(minute)}:00`;
   for (const offset of ["+02:00", "+03:00"]) {
@@ -165,10 +197,16 @@ function atCairo(year: number, month: number, day: number, hour: number, minute:
     const clock = cairoClock(date);
     const shown = cairoDay(date);
     if (shown.year === year && shown.month === month && shown.day === day && clock.hour === hour && clock.minute === minute) {
+      if (cairoInstantCache.size > 8000) {
+        cairoInstantCache.clear();
+      }
+      cairoInstantCache.set(key, date.getTime());
       return date;
     }
   }
-  return new Date(`${stamp}+02:00`);
+  const fallback = new Date(`${stamp}+02:00`);
+  cairoInstantCache.set(key, fallback.getTime());
+  return fallback;
 }
 
 export async function requestNow(): Promise<Date> {
@@ -240,14 +278,8 @@ export type Cohort = {
 
 function cairoClock(date: Date): { weekday: number; hour: number; minute: number } {
   const day = cairoDay(date);
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Cairo",
-    hour: "2-digit",
-    minute: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(date);
-  const part = (type: Intl.DateTimeFormatPartTypes) => parts.find((item) => item.type === type)?.value ?? "";
-  return { weekday: day.weekday, hour: Number(part("hour")), minute: Number(part("minute")) };
+  const parts = cairoClockFormatter.formatToParts(date);
+  return { weekday: day.weekday, hour: Number(partValue(parts, "hour")), minute: Number(partValue(parts, "minute")) };
 }
 
 function slotTimeline(slots: Slot[], from: Date, to: Date): Date[] {

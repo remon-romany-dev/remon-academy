@@ -34,6 +34,12 @@ export function HeaderBar({ locale, m }: { locale: Locale; m: Messages }) {
         type="submit"
         className="flex min-h-12 items-center rounded-full border border-line px-4 text-sm font-bold"
         aria-label={m.langLabel}
+        onClick={(event) => {
+          const input = event.currentTarget.form?.elements.namedItem("next");
+          if (input instanceof HTMLInputElement) {
+            input.value = `${window.location.pathname}${window.location.search}`;
+          }
+        }}
       >
         {m.langSwitch}
       </button>

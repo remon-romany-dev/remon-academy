@@ -1294,6 +1294,11 @@ export function courseBySlug(slug: string): Course | undefined {
   return courses.find((course) => course.slug === slug);
 }
 
+export function trackFromQuery(value: string | string[] | undefined): TrackId | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return tracks.find((track) => track.id === raw)?.id;
+}
+
 export function trackById(id: TrackId): Track {
   const found = tracks.find((track) => track.id === id);
   if (!found) {
