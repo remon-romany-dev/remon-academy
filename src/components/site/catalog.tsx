@@ -109,7 +109,7 @@ function TrackCard({
               </li>
             ))}
           </ul>
-          <Link href={`/courses#list-f-${track.id}`} className="mt-6 inline-flex items-center gap-2 text-base font-bold after:absolute after:inset-0 after:content-[''] lg:mt-auto lg:pt-6">
+          <Link href={`/courses?track=${track.id}`} className="mt-6 inline-flex items-center gap-2 text-base font-bold after:absolute after:inset-0 after:content-[''] lg:mt-auto lg:pt-6">
             {courseCountLabel(count, locale)}
             <svg
               width="18"
@@ -166,7 +166,15 @@ export async function CatalogTracks() {
   );
 }
 
-export async function Catalog({ listing = false, preview = false }: { listing?: boolean; preview?: boolean }) {
+export async function Catalog({
+  listing = false,
+  preview = false,
+  track,
+}: {
+  listing?: boolean;
+  preview?: boolean;
+  track?: TrackId;
+}) {
   const locale = await getLocale();
   const m = messages[locale];
   const now = await requestNow();
@@ -176,8 +184,12 @@ export async function Catalog({ listing = false, preview = false }: { listing?: 
         const course = catalog.find((item) => item.slug === slug);
         return course ? [course] : [];
       })
-    : catalog;
+    : track
+      ? catalog.filter((course) => course.track === track)
+      : catalog;
   const tracks = localizeTracks(locale);
+  const activeTrack = track ? tracks.find((item) => item.id === track) : undefined;
+  const selectedPill = track ?? "all";
   const pills = [{ id: "all" as const, title: locale === "ar" ? "الكل" : "All", hue: 145 }, ...tracks.map(({ id, title, hue }) => ({ id, title, hue }))];
   const CourseHeading = listing ? "h1" : "h2";
   const filterPrefix = listing ? "list-" : "";
@@ -194,10 +206,10 @@ export async function Catalog({ listing = false, preview = false }: { listing?: 
             <div className="max-w-2xl">
               <p className="mb-3 text-base font-bold text-accent">{m.catalog.coursesEyebrow}</p>
               <CourseHeading className="font-display text-4xl leading-tight font-black sm:text-5xl">
-                {listing ? m.catalog.listingTitle : m.catalog.coursesTitle}
+                {listing ? (activeTrack?.title ?? m.catalog.listingTitle) : m.catalog.coursesTitle}
               </CourseHeading>
               {listing ? (
-                <p className="mt-3 text-base text-muted">{m.catalog.listingNote}</p>
+                <p className="mt-3 text-base text-muted">{activeTrack ? m.catalog.listingFiltered : m.catalog.listingNote}</p>
               ) : (
                 <p className="mt-3 text-base text-muted">{m.catalog.shownAllPreview}</p>
               )}
@@ -210,17 +222,23 @@ export async function Catalog({ listing = false, preview = false }: { listing?: 
               aria-label={locale === "ar" ? "فلترة الكورسات حسب المسار" : "Filter courses by track"}
               className="-mx-5 mb-10 flex gap-2 overflow-x-auto px-5 pb-2 md:mx-0 md:flex-wrap md:px-0"
             >
-              {pills.map((pill) => (
-                <a
-                  key={pill.id}
-                  href={`#${filterPrefix}f-${pill.id}`}
-                  data-pill={pill.id}
-                  style={hueStyle(pill.hue)}
-                  className="pill tc flex min-h-12 shrink-0 items-center rounded-full border border-line px-5 text-base font-bold text-muted transition-colors hover:border-[var(--tc-line)] hover:text-foreground"
-                >
-                  {pill.title}
-                </a>
-              ))}
+              {pills.map((pill) => {
+                const selected = pill.id === selectedPill;
+                return (
+                  <Link
+                    key={pill.id}
+                    href={pill.id === "all" ? "/courses" : `/courses?track=${pill.id}`}
+                    data-pill={pill.id}
+                    aria-current={selected ? "page" : undefined}
+                    style={hueStyle(pill.hue)}
+                    className={`pill tc flex min-h-12 shrink-0 items-center rounded-full border border-line px-5 text-base font-bold transition-colors hover:border-[var(--tc-line)] hover:text-foreground ${
+                      selected ? "pill-on text-accent-ink" : "text-muted"
+                    }`}
+                  >
+                    {pill.title}
+                  </Link>
+                );
+              })}
             </nav>
           ) : null}
 

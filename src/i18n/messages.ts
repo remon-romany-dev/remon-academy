@@ -26,6 +26,7 @@ export type Messages = {
     coursesTitle: string;
     listingTitle: string;
     listingNote: string;
+    listingFiltered: string;
     seeAll: string;
     shownAllPreview: string;
     shownAllFull: string;
@@ -228,6 +229,7 @@ const ar: Messages = {
     coursesTitle: "أونلاين أو في القاعة",
     listingTitle: "كل الكورسات",
     listingNote: "كل الكورسات ظاهرة. اختار مسار لو عايز تصفّي القائمة.",
+    listingFiltered: "دي كورسات المسار اللي اخترته. اختار الكل لو عايز تشوف القائمة كلها.",
     seeAll: "شوف كل الكورسات",
     shownAllPreview: "ظاهر 8 كورسات مختارة من مسارات مختلفة. القائمة الكاملة في صفحة الكورسات.",
     shownAllFull: "ظاهر كل الكورسات.",
@@ -529,6 +531,7 @@ const en: Messages = {
     coursesTitle: "Online or in the hall",
     listingTitle: "All courses",
     listingNote: "Every course is open. Choose a track if you want to narrow the list.",
+    listingFiltered: "These are the courses in the track you chose. Choose All to see the full list.",
     seeAll: "See all courses",
     shownAllPreview: "Eight selected courses from different tracks. The full list is on the courses page.",
     shownAllFull: "Every course is open.",

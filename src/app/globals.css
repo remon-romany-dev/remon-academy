@@ -261,7 +261,7 @@ body::before {
   display: inline;
 }
 
-.courses:not(:has(.f-anchor:target)) .pill[data-pill="all"],
+.courses:not(:has(.f-anchor:target)):not(:has(.pill-on)) .pill[data-pill="all"],
 .courses:has(#f-all:target, #list-f-all:target) .pill[data-pill="all"],
 .courses:has(#f-programming:target, #list-f-programming:target) .pill[data-pill="programming"],
 .courses:has(#f-it:target, #list-f-it:target) .pill[data-pill="it"],
@@ -269,7 +269,8 @@ body::before {
 .courses:has(#f-marketing:target, #list-f-marketing:target) .pill[data-pill="marketing"],
 .courses:has(#f-ai:target, #list-f-ai:target) .pill[data-pill="ai"],
 .courses:has(#f-data-analysis:target, #list-f-data-analysis:target) .pill[data-pill="data-analysis"],
-.courses:has(#f-data-science:target, #list-f-data-science:target) .pill[data-pill="data-science"] {
+.courses:has(#f-data-science:target, #list-f-data-science:target) .pill[data-pill="data-science"],
+.pill.pill-on {
   background: var(--tc);
   border-color: transparent;
   color: var(--accent-ink);

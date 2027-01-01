@@ -33,7 +33,7 @@ export async function GET() {
     "",
     "## Tracks",
     "",
-    ...tracks.map((track) => `- ${track.title}: ${SITE_URL}/courses#list-f-${track.id}`),
+    ...tracks.map((track) => `- ${track.title}: ${SITE_URL}/courses?track=${track.id}`),
     "",
     "## Courses",
     "",
